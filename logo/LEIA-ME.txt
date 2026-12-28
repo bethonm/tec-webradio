@@ -1,0 +1,14 @@
+PASTA DA LOGO
+=============
+Coloque aqui a logo da rádio, com o nome logo.png (PNG).
+
+- A página mostra a logo INTEIRA, em caixa que abraça a arte
+  (sem branco sobrando dos lados).
+- RECOMENDADO: troque pelo Editar_App.pyw (raiz). Ao aplicar,
+  ele GERA os ícones do app instalado (icons/) e a imagem de
+  compartilhamento og.png a partir da logo nova.
+- Na mão: substitua logo.png e também os arquivos de icons/
+  mantendo nomes e tamanhos, senão o app instalado fica com
+  a logo velha.
+
+Veja o MANUAL.txt na pasta principal.

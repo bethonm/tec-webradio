@@ -1,0 +1,909 @@
+============================================================
+MANUAL DA PÁGINA/APP DA RÁDIO — COMO USAR E CONFIGURAR
+============================================================
+
+O QUE É
+-------
+É uma página instalável (PWA): a pessoa abre o link, toca em
+play e escuta a rádio; se quiser, instala o ícone no celular
+como se fosse um aplicativo. Não é aplicativo de Play Store.
+A hospedagem no GitHub Pages é gratuita. Quem transmite o
+áudio continua sendo o seu serviço de streaming atual.
+
+ESTRUTURA DO PROJETO
+--------------------
+  index.html            a página (não precisa editar)
+  style.css             o visual (não precisa editar)
+  app.js                o funcionamento (não precisa editar)
+  config.js             A CONFIGURAÇÃO (editor ou este arquivo)
+  Editar_App.pyw        EDITOR VISUAL (raiz; não vai p/ publicação)
+  og.png                imagem de compartilhamento 1200x628
+  manifest.webmanifest  nome e ícones do app instalado
+  sw.js                 cache/atualização (não precisa editar)
+  logo/                 PASTA DA LOGO (logo.png e LEIA-ME.txt)
+  slides/               PASTA DOS SLIDES/comerciais (fotos
+                        e LEIA-ME.txt)
+  icons/                ícones do aplicativo instalado
+                        (192/512/maskable/apple 180 e
+                        favicon-64.png, o ícone da aba)
+  MANUAL.txt            este manual
+  PASSO_A_PASSO.txt     resumo rápido de publicação
+
+REGRA DE OURO: configure pelo Editar_App.pyw (recomendado: ele
+atualiza manifest/index/cache e gera ícones/og ao trocar a logo)
+ou, na mão, só no config.js e nas pastas logo/ e slides/.
+
+------------------------------------------------------------
+1. TROCAR A LOGO
+------------------------------------------------------------
+1. Coloque a logo nova na pasta logo/, com o nome logo.png,
+   substituindo a atual.
+2. Pode ser retangular ou quadrada: a página ajusta sem
+   cortar, numa caixa branca. Nome e slogan já vão na logo;
+   a tela não repete essas informações.
+3. A logo é sempre o arquivo local logo/logo.png (PNG).
+   Logo por link https:// ou logo.jpg NÃO é aceita pelo editor:
+   sem o arquivo na pasta não dá para gerar ícones/og nem
+   publicar junto. Converta para PNG e use logo/logo.png.
+4. CLICAR NA LOGO abre o site oficial (campo site do config.js,
+   hoje https://moriafm.net.br/) em nova aba.
+5. ÍCONE DO APP INSTALADO: trocando a logo PELO EDITOR (PNG),
+   os ícones (192/512/maskable/apple 180/favicon 64) e a imagem de
+   compartilhamento og.png 1200x628 são GERADOS da logo nova
+   ao aplicar. Na mão, substitua icons/ mantendo nomes/tamanhos.
+
+------------------------------------------------------------
+2. SLIDES DE FOTOS, TEXTOS E COMERCIAIS DE ANUNCIANTES
+------------------------------------------------------------
+A área de slides fica abaixo da faixa hora/data/temperatura
+(que fica abaixo da logo) e acima do play
+(recomendado: o comercial é visto antes de tocar). Para
+pôr abaixo do play, mude posicaoSlides para "abaixo" no
+config.js. Ela passa sozinha e tem
+setas, pontinhos, arrastar no celular e botão "Pausar slides".
+
+1. Coloque as fotos dos comerciais na pasta slides/.
+   Tamanho ideal: 1200x628 (deitada) — a área da imagem mira
+   essa proporção e a arte aparece INTEIRA. A caixa total do
+   slide NÃO é exatamente 1200/628: legenda abaixo da foto e
+   teto de altura em tela baixa mudam a altura total. Outro
+   tamanho também aparece inteiro, com fundo nas laterais
+   e/ou em cima/embaixo (nunca cortado).
+   Formato da foto: PNG ou JPG. WebP o editor não aceita
+   (converta antes). Nome com espaço e acento funciona.
+2. No config.js, na lista slides, cada bloco é um slide:
+
+     {
+       imagem: "slides/nome-da-foto.png",
+       titulo: "Nome do anunciante",
+       texto: "Promoção, endereço, telefone...",
+       link: "https://site-ou-whatsapp-do-anunciante",
+       segundos: 6
+     },
+
+   - imagem: foto da pasta slides/ ou "" para slide só de texto.
+   - titulo/texto: aparecem em faixa ABAIXO da foto (não
+     sobre a foto) ou no
+     slide de texto, INTEIROS (título até 120 e texto até 240
+     caracteres, sem truncar; a imagem cede altura). Pode
+     deixar "" se a foto já tiver tudo escrito.
+   - link: clicar no slide abre em nova aba. Vazio ou sem
+     https:// (ou tel:+número, para ligar) = slide sem clique.
+   - segundos: tempo de cada slide na tela (de 3 a 30).
+3. Para adicionar um slide, copie um bloco inteiro e troque
+   os dados. Para tirar, apague o bloco. slides: [] esconde
+   a área inteira. Máximo de 30 slides.
+4. Os slides de exemplo que vêm no pacote são só exemplos:
+   troque pelos comerciais de verdade antes de divulgar.
+5. Se o nome da foto estiver errado, o slide avisa na tela
+   "Imagem do comercial não carregou" com o nome conferido.
+
+------------------------------------------------------------
+3. MUDAR AS CORES DO APP
+------------------------------------------------------------
+No config.js, bloco cores. Mude os códigos no formato
+#RRGGBB (cerquilha + 6 letras/números). Cor inválida é
+ignorada e vale a cor padrão — não quebra a página.
+
+  cores: {
+    fundo: "#0b1026",       fundo da página (parte de baixo)
+    fundo2: "#1b2450",      fundo da página (parte de cima)
+    destaque: "#f2c14e",    botão play, títulos e detalhes
+    destaque2: "#dea742",   segundo tom do destaque (degradê)
+    texto: "#ffffff",       texto principal
+    textoSuave: "#eceef8"   textos secundários e status
+  }
+
+Exemplos prontos (copie os valores):
+- Azul e dourado (atual): fundo #0b1026, fundo2 #1b2450,
+  destaque #f2c14e, destaque2 #dea742.
+- Vinho e dourado: fundo #2b0a12, fundo2 #571c2a,
+  destaque #ffd166, destaque2 #dea742, texto #ffffff,
+  textoSuave #ffffff.
+- Verde e branco: fundo #04231a, fundo2 #073324,
+  destaque #86efac, destaque2 #22c55e, texto #ffffff,
+  textoSuave #ffffff.
+- Preto e laranja: fundo #14100c, fundo2 #2b1d12,
+  destaque #ffb020, destaque2 #f97316, texto #ffffff,
+  textoSuave #ffffff.
+
+Dica: fundo escuro com texto claro lê melhor no celular.
+Depois de mudar, recarregue a página para ver o resultado.
+
+As cores mudam SÓ pelo editor (aba Cores) ou pelo bloco
+cores do config.js — não há botão de cores dentro do app.
+
+------------------------------------------------------------
+4. STREAM (O ÁUDIO DA RÁDIO)
+------------------------------------------------------------
+No config.js, linha streamUrl: cole o link de escuta entre
+as aspas. O link PRECISA começar com https:// — stream só
+http:// é bloqueado pelo navegador na página segura e a
+página avisa sem fingir que está tocando.
+
+Se não tocar: confira se a rádio/encoder/AutoDJ está no ar
+no painel do streaming e copie o link de escuta exatamente
+como aparece lá (sem trocar http por https, sem mudar a
+porta). NUNCA coloque senha no config.js: o repositório do
+GitHub é público e qualquer pessoa pode ver o arquivo.
+
+MÚSICA EM EXECUÇÃO: a página procura sozinha no servidor
+do stream (status do Icecast/Shoutcast) e mostra a caixa
+"Tocando agora" com o título, atualizando a cada 20s com a
+rádio tocando/conectando (parada, não busca). Título velho
+some na 2ª falha seguida ou ao parar — não fica música
+antiga na tela. Só aparece título com mount confirmado:
+Icecast precisa da fonte do caminho exato do stream (fonte
+única sem mount só é aceita depois que o som já tocou) e
+Shoutcast só com sid válido (número maior que zero) ou
+stream na raiz — título de outra estação não aparece. Se o
+endereço do título redirecionar para outra origem (ou http/
+rede local), o título é recusado: derivado só aceita a
+origem do stream; musicaAtualUrl explícita, só a origem do
+endereço configurado. Exceção declarada da fonte única: sem
+mount/listenurl, ela só vale da mesma origem do stream e
+depois que o som já tocou (é o formato de proxy tipo
+Caster.fm); nome genérico do servidor (ex.: "Radio") não
+esconde esse título, nome de outra estação esconde.
+Se o painel do streaming der um endereço próprio de
+"tocando agora", cole no campo musicaAtualUrl do config.js.
+Sem título de verdade (servidor não expõe, bloqueia a
+leitura ou está fora do ar), a caixa fica escondida, sem
+inventar música. Para o título existir, o programa que
+transmite (Salamandra/encoder) precisa enviar o nome da
+música ao servidor de streaming.
+
+HORA CERTA, CALENDÁRIO E TEMPERATURA: faixa abaixo da logo
+com a hora certa GRANDE em cima e, embaixo, data e
+temperatura lado a lado. Relógio ao vivo, dia da semana/data e temperatura da
+cidade (Escada-PE, via Open-Meteo gratuito, sem chave,
+atualizando a cada 15 min). Ligue/desligue com
+mostrarRelogio/mostrarTemperatura no config.js; latitude e
+longitude são editáveis. Se a busca do clima falhar, some
+só a temperatura — hora e data continuam, sem inventar.
+
+VOLUME AO ABRIR: campo volumeInicial no config.js, de 0 a
+100 (80 = 80%). Vale ao abrir o app; o ouvinte ajusta na
+barra. No iPhone/iPad o Safari ignora o volume da página.
+
+------------------------------------------------------------
+5. REDES SOCIAIS, SITE E WHATSAPP
+------------------------------------------------------------
+No config.js, cole os links completos https://:
+  site (já preenchido: https://moriafm.net.br/ — é o destino
+  do clique na logo e do ícone de site), instagram, facebook,
+  youtube, tiktok. Link com senha embutida é recusado.
+Campo vazio ou link sem https:// = ícone escondido.
+Os ícones aparecem redondos, na cor de cada rede.
+
+WHATSAPP: campo whatsapp, só números com DDI e DDD.
+Exemplo: whatsapp: "5583999999999"
+Isso liga o ícone do WhatsApp e o botão "Pedir música".
+Atenção: o número fica visível no repositório público.
+
+------------------------------------------------------------
+6. NOME, SLOGAN E CIDADE
+------------------------------------------------------------
+No config.js: nome alimenta título da aba, compartilhar,
+status e tela de bloqueio; slogan entra no compartilhar;
+cidade (Escada-PE) aparece na faixa de temperatura e no
+campo de álbum da tela de bloqueio. A tela não repete
+nome/slogan porque já estão na logo. O nome do aplicativo
+INSTALADO e as cores de abertura ficam no
+manifest.webmanifest — "edite só o config" vale para o uso
+normal, não para esses dois.
+
+------------------------------------------------------------
+7. PUBLICAR GRÁTIS NO GITHUB PAGES
+------------------------------------------------------------
+1. Crie uma conta gratuita em github.com (se ainda não tiver).
+2. Clique em + (canto superior direito) > New repository.
+3. Nome do repositório: moriafm995 (vira o final do endereço;
+   pode usar outro, sem espaços e sem acentos).
+4. Deixe como Public e clique em Create repository.
+5. Na página do repositório, clique em "uploading an existing
+   file" (ou Add file > Upload files).
+6. Envie SÓ os arquivos do app, um a um (lista branca de
+   ARQUIVOS, nunca as pastas inteiras): index.html,
+   style.css, app.js, config.js, manifest.webmanifest, sw.js,
+   og.png, icons/icon-192.png, icons/icon-512.png,
+   icons/maskable-512.png, icons/apple-touch-icon.png,
+   icons/favicon-64.png, logo/logo.png e a foto de cada
+   slide citada no config.js (slides/<nome-da-foto>),
+   mantendo os nomes e as pastas de destino. NÃO arraste as
+   pastas icons, logo e slides inteiras: dentro delas ficam
+   LEIA-ME.txt e backups (.bak-...) de imagem, que guardam o
+   original com EXIF/GPS e não podem ser publicados. Também
+   NÃO envie Editar_App.pyw, MANUAL.txt, PASSO_A_PASSO.txt,
+   .env, notas nem o .zip. O zip gerado pelo editor
+   (APLICAR e gerar zip) já vem só com essa lista de arquivos.
+7. Clique em Commit changes.
+8. Abra Settings > Pages.
+9. Em "Build and deployment", Source: Deploy from a branch.
+   Branch: main, pasta: / (root). Clique em Save.
+10. Aguarde 1 a 2 minutos e recarregue Settings > Pages.
+    O endereço aparece no topo, parecido com:
+    https://seu-usuario.github.io/moriafm995/
+
+ATUALIZAR DEPOIS: edite o arquivo no GitHub (clique nele >
+lápis > Commit changes) ou envie a versão nova por cima.
+A página busca a versão nova primeiro; nos arquivos do app o
+cache entra sem internet ou após 4 segundos de rede lenta.
+O config.js espera a rede por até 15 segundos sempre: dentro
+desse prazo entrega o config novo (nunca o velho por
+lentidão); só sem internet ou após os 15 segundos serve a
+cópia velha do cache. Erro do servidor no config (ex.: 500)
+não serve cópia velha: devolve o erro. Quem já instalou pode precisar fechar e abrir
+o aplicativo para ver a mudança.
+
+------------------------------------------------------------
+8. COMO O OUVINTE USA
+------------------------------------------------------------
+- Play/pausa no botão grande; a linha abaixo mostra o estado
+  ("Toque em ▶ para ouvir", "Você está ouvindo...", erro).
+- Se a conexão cair, reconecta sozinha (até 8 tentativas
+  seguidas, teto de 24 por sessão de play; depois avisa e para).
+- Botão de mudo (mute) e controle de volume. No iPhone/iPad
+  o Safari ignora o volume da página: fica só o mudo e os
+  botões físicos do aparelho.
+- "Desligar: não/15 min/30 min/1 hora" desliga sozinho.
+- Botão "Instalar o app": no Android pode instalar
+  direto; senão mostra o caminho do aparelho. No iPhone:
+  Compartilhar > Adicionar à Tela de Início.
+- "Compartilhar no WhatsApp" e "Copiar link" divulgam a página.
+- Clicar na logo abre o site oficial; ícones das redes
+  abrem os perfis da rádio.
+- Faixa com hora certa, data e temperatura de Escada-PE.
+- Slides passam sozinhos; clicar abre o anunciante.
+
+------------------------------------------------------------
+9. PROBLEMAS COMUNS
+------------------------------------------------------------
+- Não toca / erro de conexão: rádio fora do ar, link errado
+  ou stream só http://. Veja a seção 4.
+- Logo não aparece: confira se o arquivo está na pasta logo/
+  com o nome da linha logo: do config.js.
+- Slide em branco: nome da foto diferente do config.js.
+  O próprio slide avisa o nome que ele procurou.
+- Ícone de rede não aparece: campo vazio ou link sem https://.
+- Cor não mudou: código fora do formato #RRGGBB ou cache;
+  recarregue a página.
+- Instalação não aparece: precisa estar publicado em HTTPS
+  (GitHub Pages); abrindo o arquivo no computador não instala.
+- Mudança não aparece: aguarde o GitHub atualizar (1-2 min),
+  recarregue e, no app instalado, feche e abra de novo.
+
+------------------------------------------------------------
+10. LIMITES HONESTOS
+------------------------------------------------------------
+- Sem o stream respondendo em HTTPS, a página abre mas NÃO toca.
+- O GitHub Pages hospeda só a página; o áudio continua no
+  seu serviço de streaming.
+- O repositório é público: stream e WhatsApp ficam visíveis.
+  Nunca coloque senha em nenhum arquivo do pacote.
+- Antes de divulgar, teste no celular: som, instalação,
+  tela bloqueada, compartilhar e os slides.
+
+------------------------------------------------------------
+EDITOR VISUAL (Editar_App.pyw) E AUTOPLAY
+------------------------------------------------------------
+Na raiz do projeto fica o Editar_App.pyw (precisa do Python
+3 instalado no PC). Dê dois cliques: abre a janela de edição
+e o app no navegador em moldura de celular 360x640.
+Edite nome, slogan,
+cidade, site, streaming, WhatsApp, redes, cores, slides,
+logo, volume, posição dos slides, relógio/temperatura,
+AUTOPLAY (tocar sozinho ao abrir) e, na aba Tela/Textos,
+TODOS os textos visíveis da tela e mensagens: rótulo
+Tocando agora, status (parado/tocando/conectando/sinal
+instável/transmissão encerrou/nova tentativa em {segundos}),
+botões, opções de desligar, mensagens de instalar, erros
+de stream (sem link/inválido/com senha/http), reserva de
+copiar link ({link}), mensagem de pedir música e aviso de
+imagem de slide quebrada ({imagem}); {nome}, {slogan} e
+{minutos} também trocam sozinhos. E os TAMANHOS (hora,
+data/temperatura, título/texto do slide, música, status,
+botões e altura da logo).
+EDITAR NÃO GRAVA NADA: ao digitar/escolher no editor, nenhum
+arquivo da pasta muda — é só memória. A prévia no navegador
+NÃO atualiza sozinha por padrão: clique em "Atualizar prévia"
+para ver como ficou (prévia NÃO é salvamento), ou ligue
+"Atualizar prévia ao editar" para ela atualizar sozinha ao
+editar (após uma breve pausa, não tecla a tecla).
+O editor NÃO salva automaticamente: só APLICAR grava. A janela mostra
+"Alterações não aplicadas" enquanto houver edição pendente.
+Quem quiser pode ligar "Salvar automaticamente após
+inatividade" (vem DESLIGADO; segundos configuráveis, ex.:
+30): ligado, ele só aplica sozinho, SEM gerar zip (com backup e aviso na
+janela) só se houver mudança válida e você ficar inativo
+esse tempo. A contagem começa quando você LIGA a opção
+(inatividade anterior não conta) e pausa enquanto houver
+diálogo aberto na janela do editor. Fechando a janela com alterações pendentes,
+ele pergunta Aplicar, Descartar ou Cancelar.
+EDITANDO O config.js NA MÃO: o editor entende texto
+concatenado com + (ex.: nome: "Mor" + "iá") e conta
+numérica simples (ex.: volumeInicial: 40+40). Se o arquivo
+estiver fora do formato que ele entende com segurança
+(variável solta, função, campo desconhecido, código fora do
+objeto), o editor AVISA e recusa abrir/aplicar/salvar
+sozinho até você corrigir — nada é lido pela metade nem
+apagado em silêncio. Restaure um backup config.js.bak-* se
+precisar.
+TIPO ERRADO TAMBÉM RECUSA: campo conhecido presente com
+tipo incompatível não vira padrão nem é apagado. Exemplos
+que o editor recusa até corrigir: autoplay: "false" (com
+aspas), volumeInicial: "80", nome: 123, cores/textos/
+tamanhos que não sejam objeto { ... }, slides que não seja
+lista de objetos, segundos: "6", qualquer campo null onde
+não cabe e escape unicode inválido (ex.: "\uZZZZ"). Campo
+AUSENTE, esse sim, continua valendo o padrão: para voltar
+um campo ao padrão, apague a linha dele.
+Há DOIS botões de aplicar, e nenhum dos dois é automático:
+"SÓ APLICAR (sem zip)" grava na pasta do projeto (config.js
+com backup datado antes, manifest/título e versão do cache)
+SEM gerar zip nenhum — use no dia a dia. "APLICAR e gerar
+zip" grava igual e ainda gera o zip pronto para publicar na
+pasta do projeto, com nome seguro sem acento; use só quando
+for publicar. Os dois preparam tudo antes de gravar (se
+falhar, nada fica pela metade); DESCARTAR volta ao original. O editor NÃO vai
+no zip de publicação (o GitHub Pages não precisa dele) —
+guarde-o na sua pasta do projeto.
+Autoplay: ligável no editor ou no campo autoplay do
+config.js. Vem DESLIGADO. Ligado, o app tenta tocar
+IMEDIATAMENTE ao abrir e de novo ao voltar o foco. Se o
+Chrome/Safari bloquear som sem toque (regra do navegador,
+nenhum site fura de forma garantida; app instalado costuma
+ter mais permissão), aparece o aviso grande 'Toque para
+ouvir' (texto editável na aba Tela/Textos) em faixa no rodapé,
+SEM cobrir a tela: compartilhar, instalar e os controles
+continuam clicáveis, e o × fecha o aviso sem tocar. Um toque
+no aviso ou em área neutra inicia — toque em compartilhar/
+redes/slide NÃO inicia. Nunca finge que está tocando.
+Cache: a página busca a versão nova primeiro (shell com prazo de
+4 segundos; config.js espera a rede por até 15 segundos
+sempre, mesmo com cópia em cache — dentro do prazo nunca
+serve velho por lentidão; velho só sem internet ou após o
+timeout de 15 segundos; erro HTTP do servidor no config,
+ex.: 500, não serve cópia velha, devolve o erro).
+
+------------------------------------------------------------
+CORREÇÕES DE IMAGEM E PUBLICAÇÃO
+------------------------------------------------------------
+- Slide: área da imagem mira 1200/628, mas a caixa total não
+  é exatamente essa proporção (legenda abaixo + teto de
+  altura em tela baixa mudam a altura; ainda 0% de corte);
+  arte INTEIRA. Foto fora da proporção: inteira, fundo nas
+  laterais e/ou em cima/embaixo. Legenda em faixa abaixo da
+  arte, não sobre a foto, não cobre a arte.
+- Logo: caixa abraça a arte, sem branco sobrando; maior.
+- Zip de publicação por LISTA BRANCA: só arquivos do app
+  (sem editor, manuais, backup, .env, notas ou atalhos).
+- Editor valida imagem de verdade (tipo/dimensões/peso até
+  2 MB), avisa foto fora de 1200x628 e nome repetido, e a
+  prévia é moldura de celular 360x640 servindo só a lista
+  branca no 127.0.0.1 (backup/.env não são servidos).
+- Aplicar grava por arquivo temporário + troca (atômico),
+  backup datado de todos os arquivos alterados, mantendo os 10 últimos de cada um, rollback se falhar. O backup do
+  config.js contém o link do stream (pode ter token): nunca
+  publique nem compartilhe arquivos .bak-.
+- Prévia com token de sessão: só o navegador aberto pelo
+  editor vê a prévia/config; site estranho apontando para o
+  127.0.0.1 recebe 403. Logo gigante/truncada ou com extensão
+  trocada é recusada antes de decodificar (logo até 3000px/
+  6 megapixels; foto de slide até 6000px/12 megapixels, decodificada na validação).
+- config.js salvo em cp1252 (Bloco de Notas antigo) aplica de
+  verdade e é regravado em UTF-8. Pasta/arquivo que seja
+  atalho (symlink) para fora do projeto: aplicar recusa.
+- Aviso do autoplay em faixa no rodapé, sem cobrir a tela,
+  com × para fechar. Slides/logo/ícones vistos online ficam
+  em cache para abrir offline; config.js nunca vem do cache
+  HTTP velho do navegador (a cópia do service worker só
+  entra offline ou após o timeout de 15s, ver Cache acima).
+- Hora certa/data = hora do APARELHO do ouvinte (sem fuso
+  fixo no relógio). A temperatura é consultada nas
+  coordenadas configuradas com o fuso America/Sao_Paulo fixo
+  no código — se a cidade sair desse fuso, confira esse
+  ponto antes de divulgar.
+- Textos da tela: 48 editáveis. Fora do editor, declarados:
+  rótulos de acessibilidade, aviso sem JavaScript e metas
+  de compartilhamento (atualizadas ao aplicar).
+- Cor ausente no config = cor padrão; cor inválida no app
+  é ignorada, no editor barra aplicar até corrigir.
+- Compartilhamento: og.png 1200x628. Para a prévia do
+  WhatsApp ficar perfeita, após publicar preencha "Endereço
+  público do app" no editor, APLICAR e gerar zip e reenvie
+  ao GitHub: og:url, canonical, og:image e twitter:image
+  viram absolutos e compartilhar/copiar usam esse endereço.
+  Vazio, ficam relativos.
+
+CAMPOS NUMÉRICOS DO EDITOR: segundos do slide,
+volume, tamanhos, latitude/longitude e segundos do salvar
+automático aceitam espaços e vírgula decimal (ex.: "6,0",
+"6.0", "-8,359"); decimal real arredonda (ex.: "6,5" vira 7)
+e campo vazio de segundos/volume/tamanho usa o padrão (6/80/
+padrão da tela) — SEMPRE com aviso visível na janela e na
+confirmação do APLICAR e no aviso do salvar automático,
+nunca em silêncio; adicionar/remover/mover slide não apaga
+esses avisos. Valor inválido ou gigante barra o APLICAR
+mostrando resumo do que foi digitado, sem descartar o campo. Abrir o editor
+ou trocar de slide NÃO apaga título/texto/segundos do slide.
+
+ABA SLIDES / COMERCIAIS DO EDITOR: o botão grande verde
+"＋ NOVO COMERCIAL" fica no TOPO da aba, sempre visível.
+Clicar adiciona um comercial novo já selecionado, com o
+cursor no Título (só na memória — nada gravado até
+SÓ APLICAR/APLICAR). Logo abaixo, em outra linha, ficam
+Remover, Subir, Descer e Foto… — todos visíveis mesmo na
+janela mínima e com a escala do Windows ampliada. Máximo de 30
+comerciais.
+
+RODAPÉ DO EDITOR SEMPRE VISÍVEL: indicador de alterações,
+salvar automaticamente, prévia, status e os botões Abrir
+prévia / SÓ APLICAR / APLICAR e gerar zip / DESCARTAR ficam
+fixos embaixo, mesmo na janela mínima e com a escala do
+Windows ampliada (125/150/200%) — quem rola é a aba, com
+rolagem própria, e nenhum campo fica cortado. A janela já
+abre maior conforme a escala, sem passar da tela.
+
+------------------------------------------------------------
+AUDITORIA CORRIGIDA (v2.30)
+------------------------------------------------------------
+- Tocando agora só com mount confirmado (ou endereço próprio
+  em musicaAtualUrl); fonte única sem mount só após o som
+  tocar e Shoutcast só com sid maior que zero. Título de
+  outra estação não aparece; parada, a caixa não busca.
+- Reconexão: até 8 seguidas e teto de 24 por play; ao esgotar,
+  limpa título/tela de bloqueio e desarma o desligar sozinho.
+- Stream http:// é recusado com aviso (precisa https://).
+- Fechar o aviso de autoplay encerra a tentativa.
+- Cores com contraste mínimo; link https para rede local do
+  ouvinte é recusado.
+- Editor: edição externa no config.js é detectada antes de
+  aplicar; foto de slide é decodificada na validação; backups
+  de todos os arquivos alterados com rotação (10 últimos).
+- Conteúdo de exemplo/redes vazias continuam decisão/
+  conteúdo do dono.
+
+RESIDUAIS CORRIGIDOS (v2.30)
+- Endereço próprio de música (musicaAtualUrl) Icecast com uma
+  fonte é aceito de forma coerente; várias fontes só com mount
+  exato. Derivado continua exigindo mount confirmado.
+- Servidor pendurado não trava: config espera no máximo 15s
+  (sempre, mesmo com cópia em cache; só então, ou offline,
+  serve a cópia velha — erro HTTP explícito no config não
+  serve velha), rota desconhecida 10s, arquivos do app 4s e
+  precache 12s, caindo para o cache quando houver.
+- Altura dos slides é a do slide ativo; legenda média/máxima
+  compacta imagem/margens sem cortar arte nem texto em
+  360x640 e 390x844. Aviso de autoplay reserva espaço e não
+  cobre o rodapé/redes.
+- Editor rola até o Título ao adicionar comercial, janela
+  mínima acompanha a escala, logo trocada por fora regenera
+  ícones/og com aviso, edição externa durante backup/gravação
+  não é sobrescrita e backups mantêm os 10 mais novos pelo
+  carimbo do nome.
+
+CORREÇÕES v2.31 (reauditoria)
+- Foto de comercial escolhida em Foto… aplica e publica de
+  verdade (PNG/JPG); metadados EXIF/GPS são removidos antes
+  de publicar, com aviso. Foto externa https não é conferida
+  e gera aviso — prefira Foto… com arquivo do computador.
+- Editar durante o aplicar é travado: campos desabilitam até
+  terminar, nenhuma edição some em silêncio.
+- Endereço local/privado (localhost, 192.168…, IPv6 [::1] etc.)
+  é recusado no editor e no app, igual nos dois.
+- Projeto quebrado (arquivo ausente/corrompido, manifest/sw/
+  index/ícones) barra o aplicar nomeando o arquivo.
+- Arquivo do projeto mudado por fora com o editor aberto é
+  detectado em todos os arquivos de publicação e pergunta
+  antes de sobrescrever/publicar.
+- Cores padrão são as desta rádio (style.css), sem contaminação
+  da outra; cor quase invisível barra no editor como no app.
+- 48 textos editáveis (inclui erro de stream na rede local).
+- Altura sem rolar reforçada em legenda curta/média/grande,
+  com/sem aviso de autoplay, em celular baixo e maior.
+
+CORREÇÕES v2.32 (reauditoria)
+- Metadados removidos de TODAS as imagens publicadas: foto/logo
+  escolhidas E as já existentes no projeto (com backup datado e
+  aviso nomeando o arquivo). JPEG: todos os APPn (APP0 com
+  thumbnail incluso) e comentários, em qualquer posição, também
+  entre varreduras de progressivo. PNG: só chunks essenciais.
+  Foto girada pelo EXIF é recusada (gire de verdade antes), PNG
+  animado é recusado, e a prévia mostra a versão limpa.
+- Projeto quebrado barra de verdade: arquivo vazio, sintaxe
+  quebrada, index sem elementos/scripts, manifest incoerente,
+  ícone/og fora da dimensão exata e referência fora da lista
+  branca recusam o aplicar nomeando o arquivo. Ao abrir, o
+  editor já avisa no status se algo está quebrado.
+- Aplicar sem mudança não regrava nada nem sobe o cache.
+  Backups órfãos também entram na rotação (10 por arquivo).
+  Edição externa durante a preparação é detectada.
+- Tocando agora: com sid do Shoutcast, o título do sid certo
+  vem primeiro; nome de estação divergente no servidor recusa.
+- Service worker: foto grande válida abre online (sem cachear),
+  erro 5xx do shell cai na cópia boa (config.js não: erro
+  HTTP devolve o erro, sem cópia velha), precache atômico e logo fora do
+  nome fixo não impede a instalação.
+- Envelope de altura: legenda/só-texto máximos compactam fonte
+  e margens; fonte gigante do aparelho, tamanhos máximos do
+  editor e ajuda de instalar aberta ainda podem rolar — nada
+  é cortado, o card rola.
+- og:image absoluto continua exigindo preencher o Endereço
+  público e aplicar; conteúdo de exemplo segue pendente do
+  dono antes de divulgar.
+
+CORREÇÕES v2.33 (reauditoria)
+- Tocando agora: redirect do endpoint de título para outra
+  origem/http/rede local é recusado (origem final conferida).
+  Fonte única sem mount só da mesma origem e após tocar —
+  inferência declarada, formato de proxy (ex.: Caster.fm).
+- config.js: espera o novo por até 15s sempre; cópia velha
+  só offline ou após esse prazo; erro HTTP não serve velha.
+- Primeiro aplicar sem editar não regrava nada, não sobe o
+  cache e não cria backup (só roda a rotação de backups
+  antigos acima de 10, com aviso). Comentários do config
+  sobrevivem às gravações do editor.
+- Rotação alcança backup legado, subpastas e symlink (sai
+  só o link); avisos nomeiam zip de publicação e backups
+  que contêm o config/stream — não compartilhar.
+- Validação barra CSP ausente/alterada, manifest de outra
+  rádio e app.js/sw.js com sintaxe quebrada.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.34 (reauditoria)
+- index.html adulterado barra o aplicar também nestes casos:
+  atributo duplicado em qualquer tag (o navegador usa o
+  primeiro valor; CSP/script duplicado não passa mais), CSP
+  dentro de <template>/<noscript> ou fora do <head> antes do
+  style.css/scripts, <meta refresh>, <base>, <form>, <iframe>,
+  <object> e <embed> (qualquer destino), javascript: com
+  tab/entidade no atributo e script com atributo não previsto
+  (async/defer/type etc.).
+- style.css e estilo inline no index: url() externa, @import
+  e image-set() externo barram o aplicar, inclusive com
+  escape CSS ou comentário tentando esconder o destino.
+  url() para arquivo do próprio projeto continua aceita.
+- app.js/sw.js com sintaxe quebrada barra em mais casos:
+  const sem valor, const/let duplicado no mesmo escopo,
+  break/continue/yield/super/return/import/export/await fora
+  de lugar, function anônima como declaração, class extends
+  {}, let let e octal/with em strict.
+- Endereço https de rede local disfarçado é recusado no
+  editor igual ao app: host Unicode que normaliza para
+  localhost/127/192.168 (fullwidth, circulado, punycode,
+  percent) e IPv6 NAT64/mapeado embutindo IP privado
+  (ex.: [64:ff9b::7f00:1]). Host público com acentos
+  continua aceito.
+- Rotação de backups também desce em pasta oculta comum
+  (menos .git/.svn/.hg); slides/LEIA-ME.txt alinhado ao
+  manual sobre a caixa do slide não ser exatamente 1200/628.
+- config.js com corpo pendurado: o prazo de 15s vale p/
+  cabeçalho e corpo; estourado o prazo, serve a cópia boa
+  do cache. Erro HTTP e corpo disfarçado continuam sem
+  servir cópia velha. Arquivo do app redirecionado para
+  outra origem é recusado e nunca entra no cache.
+- Cores: o conjunto final é conferido inteiro — fundo claro
+  com texto escuro não deixa texto suave, destaque, erro
+  nem spinner ilegíveis; cor efetiva sem contraste é
+  corrigida em direção ao texto, preservando fundo/texto
+  válidos do dono.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.35 (reauditoria)
+- index.html: lista branca estrita do entregue — elemento ou
+  atributo fora da lista barra o aplicar nomeando o que
+  sobrou. No <head> só entram meta/title/link e o
+  noscript entregue: <div>/<svg>/<math>/texto solto no head
+  (que no navegador fecha o head e faz a CSP cair no body
+  sem aplicar) barra, igual a <image> externo, atributo
+  background, og:image de outro host ou duplicado e link
+  com credencial embutida. og:image/twitter:image só o
+  og.png relativo ou o absoluto do endereço público
+  configurado. Título/og/logo/site/tema o editor continua
+  regenerando; primeiro aplicar sem editar não regrava
+  nada.
+- app.js/sw.js/style.css: integridade por hash embutido no
+  editor. Edição manual nesses arquivos barra o aplicar
+  nomeando o arquivo e mandando restaurar o original do
+  pacote (o bump de cache do próprio editor e a cor padrão
+  de cada estação no style.css não barram).
+- Endereço https: caractere invisível do UTS46 escondendo
+  localhost/rede local é removido antes de conferir (todos
+  os campos https); [fec0::1]/multicast, nome de um rótulo
+  só e *.home.arpa/*.local/*.lan/*.intranet/*.corp/*.home
+  recusam; 6to4/Teredo públicos aceitam, privados recusam.
+- CSS: escape com terminador (\75 rl(...), @\69 mport) e
+  image-set()/cross-fade() com url() sem aspas externos
+  barram igual ao url() comum.
+- Cores: contraste conferido sobre os fundos e sobre o
+  cartão; no pior ponto do brilho radial o editor avisa
+  nomeando a cor e o número antes do ajuste (na tela
+  o app clareia/escurece a cor efetiva até o mínimo,
+  então ela pode ficar diferente da escolhida).
+  Sem style.css legível, o padrão de cor do editor é
+  neutro, nunca o de outra estação.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.36 (reauditoria)
+- Service worker: corpo grande é validado INTEIRO (cauda
+  inclusive) dentro do prazo e entregue dos bytes validados;
+  imagem truncada ou com lixo depois do fim, config quebrado
+  depois de 1 MB e gravação no cache pendurada não passam.
+- Cores: contraste inclui as superfícies do texto de 8-9%
+  (tocando agora, botões, seletor) sobre cartão e brilho.
+- Editor: endereço https com caractere invisível UTS46 ou
+  TLD numérico recusa igual ao app; manifest só com os campos
+  entregues; index com hierarquia/ordem/pai exatos; e o
+  conteúdo preparado é revalidado inteiro antes de gravar.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.37 (reauditoria)
+- Service worker: estrutura real conferida antes de entregar
+  ou cachear (app com sintaxe válida, style sem HTML, index
+  com a CSP exata, manifest só com ícones locais): página de
+  erro disfarçada com marcadores não envenena o cache.
+- Cores: contraste do destaque claro e do erro conferido
+  também sem bloco de cores; Destaque 2 é ponta do degradê
+  (tinta sobre as duas pontas), sem alarme na paleta
+  entregue; exemplos de cores acima aprovados no editor.
+- Editor: host com caractere invisível recusa igual ao app.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.38 (reauditoria)
+- Service worker: app.js e style.css só com o hash exato
+  do arquivo entregue; index conferido de verdade
+  (comentário não conta como estrutura, handler on*,
+  refresh disfarçado, segunda CSP e id duplicado barram);
+  manifest com tipo errado ou chave duplicada barra.
+  Lixo com marcadores em comentário não envenena o cache.
+- Cores: destaque claro sozinho no config não derruba o
+  texto abaixo de 4,5:1; o aviso do editor mostra o
+  número antes do ajuste e avisa que a cor na tela pode
+  ficar diferente da escolhida.
+- Editor e app: endereço xn-- (punycode) que esconde
+  caractere invisível recusa igual nos dois.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.39 (reauditoria)
+- Service worker: index conferido com o contexto do
+  navegador (atributo entre aspas, título e noscript como
+  texto não escondem tag nem viram estrutura; atributo
+  fora da lista da tag barra).
+- Cores: fundo claro com destaque claro (config parcial
+  ou completa) fecha em conjunto — texto/suave/erro
+  4,5:1 e destaque 3:1 no pior ponto; no limite, o fundo
+  intermediário cede um pouco de tom.
+- Editor e app iguais no host: rótulo vazio por ponto/
+  separador/%2E, espaço/separador escondido em xn--,
+  caractere que só o NFKC vira ponto e invisível/espaço
+  no stream recusam nos dois. Ponto final único segue
+  aceito.
+- Pendentes do dono: conteúdo real/redes e endereço
+  público p/ og absoluto.
+
+CORREÇÕES v2.40 (reauditoria)
+- Service worker: fechamento de tag com aspas/atributo
+  não esconde tag do conferidor; index muito aninhado
+  ou gigante recusa rápido (teto de profundidade);
+  manifest com nome invisível ou ícone fora do entregue
+  barra; operações de cache têm prazo; promoção do
+  precache falhando não destrói o cache bom anterior.
+- Cores: conjunto inviável move também o fundo o mínimo
+  até texto 4,5:1 e destaque 3:1 no pior ponto, com
+  aviso no editor; legenda, pontinhos e foco acompanham
+  as cores e não somem em fundo claro nem escuro.
+- Editor e app iguais no host nas variantes de invisível,
+  espaço, separador e ponto escondido.
+- Pendentes do dono: conteúdo real/redes, decisão do
+  token (Ipueira) e endereço público p/ og absoluto.
+
+CORREÇÕES v2.41 (reauditoria)
+- Editor: sw.js só aplica amarrado a este projeto —
+  HASH_STYLE_CSS tem que ser o SHA-256 do style.css da
+  pasta e o cache tem que ser o desta rádio; sw/style da
+  outra rádio ou hash trocado barra nomeando o arquivo.
+- Service worker: ícone do manifest só com src texto
+  exato; temporário do precache confere contra o corpo
+  validado na rede; arquivo opcional pendurado (og/logo)
+  não derruba mais a instalação.
+- Cores: a simulação do editor espelha o app atual —
+  o aviso de cor mostra o mesmo hex final da tela.
+- Editor e app iguais no host também em rótulo começando
+  com combinante, IPvFuture [v1...], *.localdomain e
+  multicast IPv4/IPv6: recusam nos dois.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.42 (reauditoria)
+- Service worker: resposta com Vary não quebra mais o
+  offline (Vary removido ao gravar e ignorado ao ler);
+  redirect opaco do shell recusa com cópia boa ou 504;
+  gravação no cache em fila por arquivo — put tardio não
+  sobrescreve cópia nova nem a promoção do precache.
+- Imagens: dimensão e decode com teto (lado até 6000,
+  até 24 MP) em PNG/JPEG/GIF/WebP/ICO/AVIF, formato tem
+  que casar com a extensão — arquivo pequeno não vira
+  bomba de memória no celular.
+- Cores: destaque como texto pequeno (rótulo "Tocando
+  agora", separador, hora/título) lê 4,5:1 no pior ponto
+  pelo --gold-text derivado; destaque do botão/foco
+  segue 3:1 e a paleta entregue não muda.
+- Editor e app iguais no host: NAT64 local-use
+  64:ff9b:1::/48 recusado inteiro nos dois; separador/
+  percent junto ao rótulo xn-- aceito igual ao navegador
+  e separador escondido dentro do punycode recusado.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.43 (reauditoria)
+- Imagens: AVIF animado recusado (avis/msf1, caixa moov
+  e sequence header still_picture=0) e dimensão do
+  bitstream AV1, quando legível, coerente com o ispe —
+  slide animado gigante não fura o teto de decode.
+  Resíduo: AVIF sem sequence header legível vale pelo
+  brand/ispe; mentira pequena só o decode prova.
+- Service worker: resposta reconstruída só com
+  content-type (lista branca) + content-length exato;
+  Refresh/Location/Set-Cookie/Clear-Site-Data nunca
+  atravessam rede/cache; cópia com status diferente de
+  200 não serve offline, não entra em backup/promoção
+  e a assinatura cobre status+content-type+bytes.
+- Promoção x runtime: config/slide gravado durante a
+  instalação do SW novo não derruba a instalação nem é
+  revertido; put segurado é reaplicado depois, sem
+  sobrescrever gravação mais nova de outra instância.
+  Backup só do que a promoção substitui.
+- Cache: config válido de 4-8 MB cacheia em runtime e
+  serve offline (index/manifest seguem com teto anti-
+  DoS de validação 256 KB/64 KB); runtime não essencial
+  com teto total 40 MB/256 entradas e evicção dos mais
+  antigos (slides/logo/ícones, nunca o essencial).
+  Put runtime não recria cache apagado por SW novo.
+- Host: editor e app iguais recusando todo host não-
+  global IANA (benchmarking 198.18.0.0/15 e 2001:2::/48,
+  discard 100::/64, bloco 2001::/23, ORCHIDv2/DET,
+  documentação, SRv6 e embutidos não-globais).
+- Cores: conjunto inviável não trava mais a abertura
+  (busca binária espelhada app/editor, hex final igual
+  e mínimos mantidos; paleta entregue não muda).
+- Editor: config com fechamento incompatível
+  (slides aberto com chave e fechado com colchete, e
+  variantes) é recusado nomeando os colchetes, sem
+  consertar em silêncio.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.44 (reauditoria)
+- Imagens: AVIF estático só com brand compatível em lista
+  branca (avis/msf1/heis fora em qualquer grafia), sem item
+  derivado grid/iovl/iden, sem idat, extents só dentro de
+  mdat e todo mdat/av1C parseado OBU a OBU inteiro —
+  padding, segundo sequence header e mdat extra não
+  escondem dimensão nem animação; sem sequence header
+  legível e coerente com o ispe, recusa. AVIF com Exif
+  solto no mdat também recusa
+  (fail-closed; slide vira PNG/JPG pelo editor).
+- Service worker: navegação de rota desconhecida também
+  reconstruída só com content-type/content-length —
+  Refresh/Clear-Site-Data/Set-Cookie/Location/Vary do
+  servidor não atravessam; status 204/205/304 devolvido
+  sem corpo, sem cair p/ cópia velha do config.
+- Promoção x runtime: fotografia do config tirada antes
+  da rede; put segurado não sobrescreve config mais novo
+  que aterrissou durante a instalação.
+- Cache: quota em put essencial (config/shell) evicta
+  slide antigo e retenta; contabilidade do teto retomável
+  em aparelho lento (evicção não fica letra-morta);
+  backup não lê/copia entrada plantada gigante (acima do
+  teto tratada como ausente); put tardio não recria cache
+  apagado nem deixa órfão config+slide; config/imagem
+  válidos até 16 MB cacheiam em runtime e servem offline
+  (acima de 16 MB, 504 honesto sem servir velho).
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.45 (reauditoria)
+- Service worker: status fora de 200-599 (600/999) não
+  serve cópia velha do config nem mascara erro na rota
+  desconhecida (502 honesto); rota desconhecida sem
+  content-length herdado do comprimido; fotografia do
+  config/slide/logo aguardada antes da rede e fotografia
+  que não fecha barra a gravação (não sobrescreve mais
+  novo); instância com outro SW ativo não grava nem recria
+  cache apagado; semente do teto mede em fluxo com teto
+  (entrada plantada gigante descartada sem ler inteira);
+  AVIF multi-frame recusado (quadros além dos itens av01).
+- Host editor x app alinhado na regra bidi IDNA (rótulo
+  latino com hebraico/árabe/dígito arábico-índico recusa
+  nos dois; marca/caractere novo que o navegador aceita,
+  o editor aceita igual).
+- Editor: nome/slogan/cidade/texto/slide só com caractere
+  invisível barra (nada de manifest/título vazio visual).
+- Publicar na mão: lista branca de ARQUIVOS um a um,
+  nunca as pastas icons/logo/slides inteiras (LEIA-ME e
+  backup .bak- com EXIF/GPS ficam fora).
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.46 (reauditoria)
+- AVIF: teto absoluto de 4 itens av01 e 4 frames (1 por
+  item; antes o teto era só relativo aos itens declarados
+  e milhares de itens liberavam milhares de frames
+  pequenos) e vínculo inteiro item/frame: iinf/pitm/iloc/
+  ipma obrigatórios e coerentes, extents cobrindo
+  exatamente todos os mdat sem sobreposição, cada item
+  com exatamente um ispe e um av1C associados (sem órfão)
+  e sequence header casando com o ispe do próprio item.
+- Host punycode round-trip ß/ς editor = app: ß/ς são
+  desvios não-transicionais do UTS46 e o navegador os
+  preserva (xn--zca/xn--3xa) — os dois aceitam o punycode
+  legítimo e recusam xn-- que não faz round-trip
+  (fullwidth/maiúscula acentuada/ẞ/Σ dentro do punycode).
+- Editor: index.html com teto de tamanho (256 KB),
+  profundidade (64), elementos (512) e atributos por tag
+  (32), recusando rápido e nomeando o teto — index muito
+  aninhado travava a conferência por ~16 s.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.47 (reauditoria)
+- Host punycode Cherokee/Unicode novo/U+1806 editor = app:
+  Cherokee maiúsculo (U+13A0-13F5) é a forma canônica do
+  navegador e U+1806 acompanhado é preservado — os dois
+  aceitam esse xn-- e recusam o do Cherokee pequeno
+  (U+AB70-ABBF/U+13F8-13FD); maiúscula de Unicode mais
+  novo que o Python do editor (U+1C89, U+A7CB/CC/CE/D2/
+  D4/DA/DC/F1 e faixas astrais) dobra igual nos dois, e
+  o punycode da forma crua recusa nos dois.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+CORREÇÕES v2.48 (reauditoria)
+- Host com underscore em rótulo IDN literal editor = app:
+  "münchen_test.com" (e _münchen/münchen_/grafias que o
+  NFKC vira "_") o editor aceitava e o app recusava — o
+  navegador codifica xn--mnchen_test-thb e o decodificador
+  do app tratava o "_" como invisível. Agora os dois
+  aceitam o literal e continuam recusando xn-- literal
+  com "_" e underscore no trecho codificado.
+- Pendentes do dono: conteúdo real/redes e endereço público
+  p/ og absoluto.
+
+
+PROGRAMAÇÃO DA RÁDIO (LEIA ANTES DE PUBLICAR)
+---------------------------------------------
+Envie ao GitHub também a pasta programacao/ com os 7 arquivos:
+domingo.txt, segunda.txt, terca.txt, quarta.txt, quinta.txt,
+sexta.txt e sabado.txt. Vale mesmo para os dias ainda vazios.
+(Esta é uma exceção à orientação de não arrastar pastas.)
+Cada programa ocupa uma linha:
+  08:00-09:00 | Nome do programa | Nome do locutor
+Linhas com # são ignoradas. Salve em UTF-8. Programa que passa
+da meia-noite: divida entre os dois dias.

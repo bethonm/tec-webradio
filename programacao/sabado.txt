@@ -1,0 +1,5 @@
+# Sábado
+# Um programa por linha:  início-fim | nome do programa | locutor
+# Exemplo:  08:00-09:00 | Nome do programa | Nome do locutor
+# Linhas com # são ignoradas. Salve em UTF-8.
+
