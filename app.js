@@ -1,4 +1,14 @@
 "use strict";
+// v1.02 (cache tec-v3): correção REAL do clima
+// de cidade homônima. A resposta real de Limoeiro-PE
+// traz 3 resultados TODOS feature_code PPL (sede
+// população 56510 + 2 povoados sem população) — a
+// fixture anterior assumiu PPLA2 e a regra estrita
+// recusava, sumindo o nome da cidade. Agora, mesmo
+// nível: exatamente uma com população conhecida
+// vence; várias, a maior única; nenhuma ou empate
+// recusa. Nível administrativo continua mandando
+// antes. Cache de coordenadas renovado.
 // Tec Web Rádio v1.01 (2026-12-29): correção da v1.00 —
 // feature_code da geocodificação agora é código EXATO
 // como o comentário sempre declarou (sem trim/upper:
@@ -22,7 +32,7 @@
 // população ausente e caía na reserva; agora a sede
 // única vence e o rótulo é "em Limoeiro-PE". Empate
 // real entre sedes principais continua recusando.
-// Cache das coordenadas subiu p/ clima-cidade-v2: (o
+// Cache das coordenadas subiu p/ clima-cidade-v3: (o
 // registro v1, da regra antiga, nunca é relido).
 // slide tel: com Texto vazio NÃO ganha mais a
 // legenda automática "Ligue: (DD) NNNNN-NNNN" que o dono
@@ -1884,7 +1894,7 @@ function coordsValidas(lat, lon) {
 // no cliente não há como assinar o cache. É acesso
 // local ao próprio aparelho; apagar os dados do site
 // limpa. Declarado no MANUAL, não escondido.
-const GEO_CACHE_PREFIXO = "clima-cidade-v2:";
+const GEO_CACHE_PREFIXO = "clima-cidade-v3:";
 const GEO_CACHE_PRAZO = 24 * 60 * 60 * 1000;
 const _geoCacheMem = new Map();
 function _registroGeoValido(dados, cidade) {
@@ -1991,8 +2001,8 @@ function escolherResultadoGeo(data, cidade) {
     if (estadoAlvo && (typeof r.admin1 !== "string" ||
         normalizarNomeCidade(r.admin1) !== estadoAlvo)) continue;
     const pop = (typeof r.population === "number" &&
-      Number.isFinite(r.population) && r.population > 0)
-      ? r.population : null;
+      Number.isInteger(r.population) && r.population > 0 &&
+      r.population <= 20000000) ? r.population : null;
     const nivel = _nivelFeatureCode(r.feature_code);
     const repetido = candidatos.find((c) =>
       c.lat === r.latitude && c.lon === r.longitude);
@@ -2005,15 +2015,24 @@ function escolherResultadoGeo(data, cidade) {
                       pop, nivel });
   }
   if (!candidatos.length) return null;
+  // Nível maior único vence (sede contra povoados).
+  // Mesmo nível no topo (resposta REAL de Limoeiro-PE:
+  // 3 resultados TODOS PPL, a sede com população 56510
+  // e 2 povoados SEM população): exatamente UMA com
+  // população conhecida escolhe ela; várias com
+  // população, a maior ÚNICA; nenhuma com população
+  // ou empate no topo = ambíguo, recusa sem chutar.
   const nivelMax = Math.max(...candidatos.map((c) => c.nivel));
-  const principais = candidatos.filter((c) => c.nivel === nivelMax);
-  if (principais.length === 1) {
-    return { lat: principais[0].lat, lon: principais[0].lon };
+  const topo = candidatos.filter((c) => c.nivel === nivelMax);
+  if (topo.length === 1) return { lat: topo[0].lat, lon: topo[0].lon };
+  const comPop = topo.filter((c) => c.pop !== null);
+  if (comPop.length === 1) {
+    return { lat: comPop[0].lat, lon: comPop[0].lon };
   }
-  if (principais.some((c) => c.pop === null)) return null;
-  principais.sort((x, y) => y.pop - x.pop);
-  if (principais[0].pop === principais[1].pop) return null;
-  return { lat: principais[0].lat, lon: principais[0].lon };
+  if (!comPop.length) return null;
+  comPop.sort((a, b) => b.pop - a.pop);
+  if (comPop[0].pop === comPop[1].pop) return null;
+  return { lat: comPop[0].lat, lon: comPop[0].lon };
 }
 async function coordsDaCidade(cidade) {
   const cache = lerCacheGeo(cidade);

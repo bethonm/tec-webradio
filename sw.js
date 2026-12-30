@@ -163,7 +163,7 @@
 // caminho fica intacto) e NUNCA serve conteúdo: match/
 // runtime só leem o CACHE atual (tec-v2). É limpeza de
 // migração declarada, não cache compartilhado.
-const CACHE = "tec-v2";
+const CACHE = "tec-v3";
 const CACHE_PREFIX = "tec-";
 const PREFIXOS_CONHECIDOS = ["tec-"];
 const PREFIXOS_MIGRACAO = ["ipueira-fm-"];
@@ -1365,7 +1365,7 @@ function configValido(texto) {
 // crypto.subtle, recusa (fail-closed): SW só roda em contexto
 // seguro, onde subtle existe.
 const HASH_APP_JS =
-  "221bedef1f30860570f66ee55692cc45105b6da5ba3fa993636086d43a9d0441";
+  "75d562b141eacdbbda551db9ccf5a5e16cb31e299c18494d99395520d5245127";
 const HASH_STYLE_CSS =
   "23f1da52ba13e5c7ac87cb713e66e9b780f29c03d3da6e57a0954ad6987402f6";
 async function resumoHex(buf, deadline) {

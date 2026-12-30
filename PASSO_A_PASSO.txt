@@ -1,4 +1,4 @@
-TEC WEB RÁDIO v1.01 — PÁGINA PARA OUVIR E INSTALAR NO CELULAR
+TEC WEB RÁDIO v1.02 — PÁGINA PARA OUVIR E INSTALAR NO CELULAR
 Manual completo de uso e configuração: MANUAL.txt
 ========================================================
 
@@ -108,7 +108,7 @@ vencer o som para e aparece "Ligar o player", que monta
 um player novo; religar sem internet mostra o botão de
 reserva e, voltando a internet, o app tenta de novo.
 
-VERSÃO v1.01 (cache tec-v2): correção da v1.00 — o
+VERSÃO v1.01 (cache tec-v3): correção da v1.00 — o
 service worker apaga o cache órfão da Ipueira FM
 (ipueira-fm-*) se ele estiver neste mesmo endereço
 (só limpeza, nunca serve o conteúdo dela) e o
@@ -272,3 +272,17 @@ só arquivos do app, sem editor/backup/.env). DESCARTAR volta
 ao original. Salvar automaticamente vem DESLIGADO.
 Trocar a logo (PNG) pelo editor gera os
 ícones do app instalado e a imagem de compartilhamento.
+
+
+CORREÇÃO v1.02 — CLIMA DE CIDADE HOMÔNIMA (REAL)
+A resposta real do Open-Meteo p/ Limoeiro-PE traz 3
+resultados TODOS feature_code PPL: a sede (população
+56510) e 2 povoados sem população. A regra anterior
+recusava todas e o nome da cidade sumia (só a
+temperatura da reserva, sem rótulo). Agora: nível
+administrativo manda primeiro; mesmo nível, exatamente
+uma com população conhecida vence, várias com
+população vence a maior única, nenhuma/empate recusa
+sem chutar. Cache do app: tec-v3. Não extraia
+por cima sem guardar o config.js editado; republicar
+pelo zip do editor na raiz e reabrir o app.
