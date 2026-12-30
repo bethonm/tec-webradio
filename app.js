@@ -1,5 +1,96 @@
 "use strict";
-// Correção pós-reauditoria v2.47/v1.38: underscore em
+// Tec Web Rádio v1.01 (2026-12-29): correção da v1.00 —
+// feature_code da geocodificação agora é código EXATO
+// como o comentário sempre declarou (sem trim/upper:
+// " ppla2 " ou "ppla2" não promovem ninguém; só
+// PPLC/PPLA/PPLA2/PPL maiúsculos sem espaço) e o SW
+// limpa o cache órfão da estação anterior no mesmo
+// endereço (ver sw.js). Identidade/geo Limoeiro iguais.
+// v1.00: primeira versão desta
+// rádio, com as funções completas do modelo vigente
+// (player oficial Caster.fm com volume 540px/escala,
+// Participe editável, Programação/faixa No ar agora,
+// Desligar sozinho desmontando o widget, clima pelo nome
+// da cidade, slide tel: sem legenda inventada).
+// CLIMA HOMÔNIMA CORRIGIDO nesta versão: a escolha do
+// resultado da geocodificação usa o feature_code do
+// Open-Meteo/GeoNames — sede administrativa
+// (PPLA2/PPLA/PPLC) > povoado (PPL) > outros — antes da
+// população. Limoeiro-PE tem 3 resultados no mesmo
+// estado (a sede, população 56.510, e 2 povoados sem
+// população conhecida): a regra antiga recusava por
+// população ausente e caía na reserva; agora a sede
+// única vence e o rótulo é "em Limoeiro-PE". Empate
+// real entre sedes principais continua recusando.
+// Cache das coordenadas subiu p/ clima-cidade-v2: (o
+// registro v1, da regra antiga, nunca é relido).
+// slide tel: com Texto vazio NÃO ganha mais a
+// legenda automática "Ligue: (DD) NNNNN-NNNN" que o dono
+// não escreveu (captura dele). A legenda é só título/texto
+// dele; o texto novo slideLigue (aba Tela/Textos, padrão
+// VAZIO) só entra, se ele preencher (ex.: "Ligue:
+// {numero}"), em slide tel: com Texto vazio — {numero} é
+// o número formatado BR. Texto próprio do slide vence;
+// slide https/sem link não ganha nada. O aria-label do
+// slide tel: mantém o número p/ leitor de tela.
+// Correção pós-reauditoria: teto
+// DURO de exame de slides — o app examina no máximo os
+// 1.000 primeiros slides BRUTOS da lista (válidos,
+// vazios ou inválidos, tanto faz) e ignora o resto com
+// aviso no console, mesmo que haja válido depois do
+// teto. Sem isso, 200 mil slides inválidos DISTINTOS
+// (porta inválida, título invisível, punycode,
+// credencial na imagem) congelavam a abertura por
+// segundos validando um por um; com o teto, a pior
+// variante medida fica em dezenas de ms (tempos no
+// MANUAL). Dentro do teto, válido depois de vazios/
+// inválidos continua entrando, na ordem, até 30 válidos;
+// checagem barata de conteúdo e memoização continuam.
+// O slideLigue é validado uma vez só, fora do laço. A
+// substituição de variáveis é em passada única: {numero}
+// escrito dentro do nome/slogan não vira número.
+// Correção: o CLIMA segue o NOME
+// da Cidade preenchida (ex.: "Limoeiro-PE" busca
+// o clima de Limoeiro, não das coordenadas fixas
+// antigas de outra cidade). O app geocodifica o nome no
+// Open-Meteo (UF desempata homônimas de outro estado;
+// no mesmo estado, sede administrativa pelo
+// feature_code vence povoado mesmo sem população do
+// povoado; empate real entre sedes principais é
+// ambíguo e NÃO rotula: cai na reserva sem nome ou a
+// temperatura some),
+// guarda as coordenadas achadas por 24 h e só então
+// consulta a temperatura nelas.
+// latitude/longitude do config viram RESERVA opcional:
+// entram se a cidade não for achada/sem internet na
+// geocodificação OU se a consulta de temperatura nas
+// coordenadas achadas falhar — e NUNCA levam o rótulo
+// da cidade (a
+// reserva pode ser de outra cidade, velha: temperatura
+// da reserva aparece só "NN°C", sem nome). Sem cidade
+// achada e sem reserva, a temperatura some — nunca
+// número de outra cidade com o rótulo desta. Cidade
+// vazia/inválida: sem busca e sem rótulo.
+// (correção pós-reauditoria):
+// validação de texto igual à do editor (code points e
+// visível de verdade — emoji no teto não some, invisível
+// sozinho não passa) e religar o player monta embed novo
+// com vigia/prazo rearmados (religar offline/falha mostra
+// a reserva, nunca player morto sem aviso).
+// Participe SEMPRE visível (sem WhatsApp, diálogo
+// com aviso honesto, sem ação morta) e Desligar sozinho
+// (15/30/60 min ou agora) ao lado dos menus: ao vencer, o
+// widget oficial é DESMONTADO (remover o iframe para o
+// som; o Caster é cross-origin e não pausa por dentro) e
+// "Ligar o player" remonta o widget completo p/ PLAY de
+// novo. Funções completas do modelo vigente,
+// mantendo o player oficial Caster.fm com volume.
+// player oficial embutido do Caster.fm substitui o
+// player próprio (plano free só permite ouvir pelo player
+// deles). Sem stream direto, sem autoplay: PLAY é toque no
+// widget. Fallback honesto p/ o pop-up oficial se o widget
+// não carregar.
+// Correção pós-reauditoria: underscore em
 // rótulo IDN literal editor = app — o navegador codifica
 // "münchen_test" como xn--mnchen_test-thb (underscore no
 // segmento básico do punycode) e o editor aceita, mas o
@@ -9,7 +100,7 @@
 // codificado continua inválido, e xn-- literal com "_"
 // continua recusado nos dois (gate do resto em
 // hostNormalizadoEditor / _host_normalizado).
-// Correção pós-reauditoria v2.45/v1.36: host punycode
+// Correção pós-reauditoria: host punycode
 // round-trip ß/ς igual no app e no editor — são desvios
 // NÃO-transicionais do UTS46: o navegador preserva ß/ς
 // (xn--zca/xn--3xa) em vez de dobrar p/ ss/σ, então o app
@@ -17,7 +108,7 @@
 // legítimo que o editor aceitava) e o editor confere o
 // round-trip do xn-- igual ao app (fullwidth/maiúscula
 // acentuada dentro do punycode recusa nos dois).
-// Correção pós-reauditoria v2.44/v1.35: host com regra
+// Correção pós-reauditoria: host com regra
 // bidi IDNA (RFC 5893) igual no app e no editor — no app
 // quem impõe é o parser de URL do navegador (rótulo com
 // R/AL/AN, hebraico/árabe/dígito arábico-índico, só vale
@@ -25,7 +116,7 @@
 // (_rotulo_bidi_ok), pois aceitava 261 caracteres BMP
 // desses blocos em rótulo latino que o navegador recusa,
 // e recusava marcas/caracteres novos que ele aceita.
-// Correção pós-reauditoria v2.43/v1.34: host não-global
+// Correção pós-reauditoria: host não-global
 // IANA recusado igual no app e no editor (registros
 // special-purpose IPv4+IPv6 inteiros, incl. benchmarking
 // 198.18.0.0/15 e 2001:2::/48, discard 100::/64, bloco
@@ -47,7 +138,7 @@ const $ = (id) => document.getElementById(id);
 // recusam — "local<U+034F>host" vira localhost num e erro no
 // outro, e o editor pode divergir do app. Regra única e
 // fail-closed: host com qualquer um deles (literal ou
-// percent-codificado) é recusado, em stream/música/redes/
+// percent-codificado) é recusado, em redes/
 // slide/endereço/site. Host público normal não usa nenhum.
 const IGNORADOS_UTS46 =
   /[\p{Cf}\u0080-\u009f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e00ff}\u{e0100}-\u{e01ef}]/u;
@@ -80,13 +171,13 @@ function temSeparadorDecodificado(texto) {
   return false;
 }
 function decodificarPunycode(rotulo) {
-  // Devolve o texto decodificado ou null se inválido.
+ // Devolve o texto decodificado ou null se inválido.
   const entrada = rotulo.slice(4); // sem "xn--"
-  // "_" só no segmento básico (antes do último hífen, onde
-  // os ASCII do rótulo são copiados): é assim que o
-  // navegador codifica IDN com underscore literal
-  // (münchen_test -> xn--mnchen_test-thb). No trecho
-  // codificado, digito("_") cai fora do alfabeto e recusa.
+ // "_" só no segmento básico (antes do último hífen, onde
+ // os ASCII do rótulo são copiados): é assim que o
+ // navegador codifica IDN com underscore literal
+ // (münchen_test -> xn--mnchen_test-thb). No trecho
+ // codificado, digito("_") cai fora do alfabeto e recusa.
   if (!entrada || entrada.length > 59 ||
       !/^[a-z0-9_-]+$/i.test(entrada)) return null;
   const base = 36, tmin = 1, tmax = 26, skew = 38, damp = 700;
@@ -143,11 +234,17 @@ function decodificarPunycode(rotulo) {
     i += 1;
     if (saida.length > 63) return null;
   }
-  // Sem nenhum não-ASCII não é IDN válido (xn--abc-): recusa.
+ // Sem nenhum não-ASCII não é IDN válido (xn--abc-): recusa.
   if (!saida.some((cp) => cp >= 128)) return null;
   return String.fromCodePoint.apply(null, saida);
 }
+// Versão global pré-compilada (criar RegExp a cada chamada
+// custava microssegundos por slide plantado).
+const IGNORADOS_UTS46_GLOBAL =
+  new RegExp(IGNORADOS_UTS46.source, "gu");
 function hostPunycodeTemInvisivel(host) {
+ // Sem "xn--" nenhum rótulo é punycode: sai já.
+  if (!/xn--/i.test(String(host || ""))) return false;
   const limpo = String(host || "").toLowerCase()
     .replace(/^\[|\]$/g, "").replace(/\.$/, "");
   if (limpo.includes(":")) return false; // IPv6 não é punycode
@@ -176,17 +273,17 @@ function temInvisivelHost(texto) {
   return IGNORADOS_UTS46.test(texto) || INVISIVEL_HOST.test(texto);
 }
 function dobrarHost(texto) {
-  // Dobra de caixa do UTS46 não-transicional: ß e ς ficam
-  // como estão (desvios preservados pelo navegador), Σ vira
-  // σ sempre (toLowerCase sozinho faria ς no fim da palavra,
-  // que o navegador não faz: ΟΔΟΣ -> οδοσ, não οδος).
+ // Dobra de caixa do UTS46 não-transicional: ß e ς ficam
+ // como estão (desvios preservados pelo navegador), Σ vira
+ // σ sempre (toLowerCase sozinho faria ς no fim da palavra,
+ // que o navegador não faz: ΟΔΟΣ -> οδοσ, não οδος).
   return texto.replace(/Σ/g, "σ").toLowerCase();
 }
 function rotuloIdna(rotulo) {
-  // Rótulo como o navegador o codifica (UTS46
-  // não-transicional, igual ao editor): ASCII fica como
-  // está; não-ASCII vira xn-- pelo parser de URL. Símbolo ASCII
-  // no meio de rótulo unicode não some na codificação.
+ // Rótulo como o navegador o codifica (UTS46
+ // não-transicional, igual ao editor): ASCII fica como
+ // está; não-ASCII vira xn-- pelo parser de URL. Símbolo ASCII
+ // no meio de rótulo unicode não some na codificação.
   if (/^[\x00-\x7f]*$/.test(rotulo)) return rotulo;
   if (/[^a-z0-9_-]/i.test(rotulo.replace(/[^\x00-\x7f]/g, ""))) {
     return null;
@@ -199,7 +296,7 @@ function rotuloIdna(rotulo) {
   }
 }
 function hostNormalizadoEditor(hostCru) {
-  // Espelho de _host_normalizado do editor; null = recusa.
+ // Espelho de _host_normalizado do editor; null = recusa.
   let host = hostCru;
   if (temInvisivelHost(host)) return null;
   if (host.includes("%")) {
@@ -236,11 +333,11 @@ function hostNormalizadoEditor(hostCru) {
           temSeparadorDecodificado(cru)) {
         return null;
       }
-      // Round-trip IDNA igual ao editor: decodificado que, ao
-      // renormalizar/recodificar, não volta ao mesmo xn--
-      // (fullwidth ａｂｃ, …, maiúscula acentuada, ẞ, Σ)
-      // recusa; ß/ς voltam ao mesmo xn-- (não-transicional)
-      // e aceitam, igual ao navegador e ao editor.
+ // Round-trip IDNA igual ao editor: decodificado que, ao
+ // renormalizar/recodificar, não volta ao mesmo xn--
+ // (fullwidth ａｂｃ, …, maiúscula acentuada, ẞ, Σ)
+ // recusa; ß/ς voltam ao mesmo xn-- (não-transicional)
+ // e aceitam, igual ao navegador e ao editor.
       const renormalizado = dobrarHost(cru.normalize("NFKC"));
       if (rotuloIdna(renormalizado) !== rotulo) return null;
       partes.push(cru);
@@ -249,12 +346,42 @@ function hostNormalizadoEditor(hostCru) {
   }
   return null;
 }
+const _memoHostEditor = new Map();
 function hostEditorValido(hostCru) {
-  const host = hostNormalizadoEditor(hostCru);
+ // Rótulo único ASCII (sem ponto): normalizado continua
+ // um rótulo só (ou recusa) e o editor recusa sempre —
+ // sem pagar a normalização inteira por slide plantado.
+  if (typeof hostCru === "string" &&
+      /^[A-Za-z0-9_-]+$/.test(hostCru)) return false;
+  if (typeof hostCru === "string" &&
+      _memoHostEditor.has(hostCru)) {
+    return _memoHostEditor.get(hostCru);
+  }
+  const resultado = _hostEditorValidoSemCache(hostCru);
+  if (typeof hostCru === "string" &&
+      _memoHostEditor.size < 4096) {
+    _memoHostEditor.set(hostCru, resultado);
+  }
+  return resultado;
+}
+function _hostEditorValidoSemCache(hostCru) {
+ // Host ASCII puro minúsculo sem rótulo xn--: a
+ // normalização é identidade (sem invisível/%/NFKC que
+ // mude, caixa já dobrada), fora ".." final que recusa e
+ // um ponto final que some — mesmo host de
+ // hostNormalizadoEditor, sem pagar a varredura inteira
+ // por slide plantado com host distinto.
+  const host = (typeof hostCru === "string" &&
+      /^[a-z0-9.-]+$/.test(hostCru) &&
+      !hostCru.startsWith("xn--") &&
+      !hostCru.includes(".xn--"))
+    ? (hostCru.endsWith("..") ? null
+       : hostCru.replace(/\.$/, ""))
+    : hostNormalizadoEditor(hostCru);
   if (!host || host.length > 253) return false;
-  // Local/privado sobre o host NORMALIZADO (fullwidth/percent/
-  // punycode decodificado de localhost cai aqui), rótulo vazio,
-  // TLD numérico e rótulo único também.
+ // Local/privado sobre o host NORMALIZADO (fullwidth/percent/
+ // punycode decodificado de localhost cai aqui), rótulo vazio,
+ // TLD numérico e rótulo único também.
   if (isPrivateHost(host)) return false;
   const rotulos = host.split(".");
   if (rotulos.length < 2) return false;
@@ -268,37 +395,69 @@ function hostEditorValido(hostCru) {
   }
   return true;
 }
+const _memoHostPrivado = new Map();
 function isPrivateHost(hostname) {
-  // URL.hostname mantém os colchetes do IPv6 ("[::1]"): tirar.
-  // Ignorados que tenham sobrevivido ao parser somem ANTES da
-  // conferência, para o disfarce cair na regra do host real.
+  if (typeof hostname === "string" &&
+      _memoHostPrivado.has(hostname)) {
+    return _memoHostPrivado.get(hostname);
+  }
+  const resultado = _isPrivateHostSemCache(hostname);
+  if (typeof hostname === "string" &&
+      _memoHostPrivado.size < 4096) {
+    _memoHostPrivado.set(hostname, resultado);
+  }
+  return resultado;
+}
+function _isPrivateHostSemCache(hostname) {
+ // URL.hostname mantém os colchetes do IPv6 ("[::1]"): tirar.
+ // Ignorados que tenham sobrevivido ao parser somem ANTES da
+ // conferência, para o disfarce cair na regra do host real.
   const cru = String(hostname || "").toLowerCase()
     .replace(/^\[|\]$/g, "");
-  // Rótulo vazio (ponto inicial ou "..", venha de separador
-  // Unicode ou %2E já normalizados pelo parser) recusa igual
-  // ao editor; ponto final único continua legítimo.
+ // IPv4 puro: cai direto na fórmula de não-global abaixo
+ // (sem ignorados/punycode/localhost no caminho, que não
+ // casam com dígitos e pontos) — mesmo resultado.
+  const ipv4Puro = cru.match(
+    /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Puro) {
+    const a = Number(ipv4Puro[1]), b = Number(ipv4Puro[2]);
+    const c = Number(ipv4Puro[3]), d = Number(ipv4Puro[4]);
+    return a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      (a === 192 && b === 0 && c === 0 && d !== 9 && d !== 10) ||
+      (a === 192 && b === 0 && c === 2) ||
+      (a === 192 && b === 88 && c === 99) ||
+      (a === 198 && b === 51 && c === 100) ||
+      (a === 203 && b === 0 && c === 113);
+  }
+ // Rótulo vazio (ponto inicial ou "..", venha de separador
+ // Unicode ou %2E já normalizados pelo parser) recusa igual
+ // ao editor; ponto final único continua legítimo.
   if (!cru.includes(":") && (cru.startsWith(".") ||
       cru.includes(".."))) return true;
   const host = cru
-    .replace(new RegExp(IGNORADOS_UTS46.source, "gu"), "")
+    .replace(IGNORADOS_UTS46_GLOBAL, "")
     .replace(/\.$/, "");
   if (hostPunycodeTemInvisivel(host)) return true;
   if (!host || host === "localhost" || host === "home.arpa" ||
       host === "localdomain" ||
       /\.(?:localhost|local|internal|home|lan|intranet|corp|localdomain|home\.arpa)$/
         .test(host)) return true;
-  // IPv4 NÃO-GLOBAL pelos registros IANA special-purpose,
-  // igual ao editor (_ipv4_nao_global): "this network" 0/8,
-  // privado 10/8, 172.16/12, 192.168/16, compartilhado
-  // 100.64/10, loopback 127/8, link-local 169.254/16,
-  // IETF 192.0.0.0/24 (só .9/.10 anycast são globais),
-  // documentação 192.0.2/24, 198.51.100/24, 203.0.113/24,
-  // 6to4 relay deprecado 192.88.99/24 (incl. 6a44 .2),
-  // benchmarking 198.18.0.0/15 INTEIRO (198.18 e 198.19),
-  // multicast 224/4 e reservado/broadcast 240/4. Público
-  // legítimo vizinho (192.0.1.x, 198.51.0.x, 203.0.0.x,
-  // anycast AS112/AMT 192.31.196/24, 192.52.193/24,
-  // 192.175.48/24) continua aceito, como no editor.
+ // IPv4 NÃO-GLOBAL pelos registros IANA special-purpose,
+ // igual ao editor (_ipv4_nao_global): "this network" 0/8,
+ // privado 10/8, 172.16/12, 192.168/16, compartilhado
+ // 100.64/10, loopback 127/8, link-local 169.254/16,
+ // IETF 192.0.0.0/24 (só .9/.10 anycast são globais),
+ // documentação 192.0.2/24, 198.51.100/24, 203.0.113/24,
+ // 6to4 relay deprecado 192.88.99/24 (incl. 6a44 .2),
+ // benchmarking 198.18.0.0/15 INTEIRO (198.18 e 198.19),
+ // multicast 224/4 e reservado/broadcast 240/4. Público
+ // legítimo vizinho (192.0.1.x, 198.51.0.x, 203.0.0.x,
+ // anycast AS112/AMT 192.31.196/24, 192.52.193/24,
+ // 192.175.48/24) continua aceito, como no editor.
   const ipv4NaoGlobal = (a, b, c, d) =>
     a === 0 || a === 10 || a === 127 || a >= 224 ||
     (a === 172 && b >= 16 && b <= 31) ||
@@ -343,23 +502,23 @@ function isPrivateHost(hostname) {
     }
     const [g0, g1, g2, g3, g4, g5, g6, g7] = grupos;
     const zeros = (n) => grupos.slice(0, n).every((g) => g === 0);
-    // Zone-id ([fe80::1%25eth0], [2606:...%25eth0]) é nome
-    // de interface local, nunca endereço público: recusa
-    // qualquer % no IPv6, igual ao editor.
+ // Zone-id ([fe80::1%25eth0], [2606:...%25eth0]) é nome
+ // de interface local, nunca endereço público: recusa
+ // qualquer % no IPv6, igual ao editor.
     if (host.includes("%")) return true;
-    // NAT64 local-use 64:ff9b:1::/48 (RFC 6052): prefixo
-    // local, nunca endereço público da rádio — recusa o /48
-    // INTEIRO, mesmo com IPv4 público embutido (aqui o IPv4
-    // mora nos grupos 3-4, não nos últimos 32 bits; conferir
-    // só o subconjunto com grupos 3-5 zerados deixava
-    // 64:ff9b:1:7f00:1:: = 127.0.0.1 embutido passar).
+ // NAT64 local-use 64:ff9b:1::/48 (RFC 6052): prefixo
+ // local, nunca endereço público da rádio — recusa o /48
+ // INTEIRO, mesmo com IPv4 público embutido (aqui o IPv4
+ // mora nos grupos 3-4, não nos últimos 32 bits; conferir
+ // só o subconjunto com grupos 3-5 zerados deixava
+ // 64:ff9b:1:7f00:1:: = 127.0.0.1 embutido passar).
     if (g0 === 0x0064 && g1 === 0xff9b && g2 === 1) return true;
-    // IPv4 embutido NÃO-GLOBAL, em qualquer roupagem:
-    // mapeado ::ffff:a.b.c.d, traduzido ::ffff:0:a.b.c.d,
-    // compatível ::a.b.c.d (ex.: [::127.0.0.1] -> ::7f00:1;
-    // :: e ::1 caem aqui pelo 0.0.0.x embutido), NAT64
-    // bem-conhecido 64:ff9b::/96 (vale pelo IPv4 embutido:
-    // global aceita, não-global recusa), 6to4 2002::/16.
+ // IPv4 embutido NÃO-GLOBAL, em qualquer roupagem:
+ // mapeado ::ffff:a.b.c.d, traduzido ::ffff:0:a.b.c.d,
+ // compatível ::a.b.c.d (ex.: [::127.0.0.1] -> ::7f00:1;
+// : e ::1 caem aqui pelo 0.0.0.x embutido), NAT64
+ // bem-conhecido 64:ff9b::/96 (vale pelo IPv4 embutido:
+ // global aceita, não-global recusa), 6to4 2002::/16.
     if (zeros(5) && g5 === 0xffff) return embutidoNaoGlobal(g6, g7);
     if (zeros(4) && g4 === 0xffff && g5 === 0) {
       return embutidoNaoGlobal(g6, g7);
@@ -370,30 +529,30 @@ function isPrivateHost(hostname) {
       return embutidoNaoGlobal(g6, g7);
     }
     if (g0 === 0x2002) return embutidoNaoGlobal(g1, g2);
-    // Teredo 2001:0000::/32: IPv4 do servidor em claro (grupos
-    // 2-3) e do cliente ofuscado por XOR (grupos 6-7). Qualquer
-    // leitura não-global (servidor, cliente XOR ou cliente em
-    // claro) recusa — alinhado ao editor, sem brecha de leitura.
+ // Teredo 2001:0000::/32: IPv4 do servidor em claro (grupos
+ // 2-3) e do cliente ofuscado por XOR (grupos 6-7). Qualquer
+ // leitura não-global (servidor, cliente XOR ou cliente em
+ // claro) recusa — alinhado ao editor, sem brecha de leitura.
     if (g0 === 0x2001 && g1 === 0) {
       return embutidoNaoGlobal(g2, g3) ||
         embutidoNaoGlobal(g6 ^ 0xffff, g7 ^ 0xffff) ||
         embutidoNaoGlobal(g6, g7);
     }
-    // Fora do unicast global 2000::/3 não é endereço público
-    // de stream/site: discard 100::/64, dummy 100:0:0:1::/64,
-    // SRv6 5f00::/16, ULA fc00::/7, link-local fe80::/10,
-    // site-local antigo fec0::/10, multicast ff00::/8 e os
-    // blocos reservados pela IETF (4000::/3 etc.) recusam
-    // todos de uma vez, igual ao editor.
+ // Fora do unicast global 2000::/3 não é endereço público
+ // de stream/site: discard 100::/64, dummy 100:0:0:1::/64,
+ // SRv6 5f00::/16, ULA fc00::/7, link-local fe80::/10,
+ // site-local antigo fec0::/10, multicast ff00::/8 e os
+ // blocos reservados pela IETF (4000::/3 etc.) recusam
+ // todos de uma vez, igual ao editor.
     if (g0 < 0x2000 || g0 > 0x3fff) return true;
-    // Dentro do 2000::/3, os special-purpose não-globais:
-    // documentação 2001:db8::/32 e 3fff::/20 (RFC 9637) e o
-    // bloco IETF 2001::/23 INTEIRO (benchmarking 2001:2::/48,
-    // ORCHID antigo 2001:10::/28, ORCHIDv2 2001:20::/28 e
-    // DET 2001:30::/28 são identificadores/teste, não host
-    // de stream), fora só as exceções globais do registro:
-    // anycast 2001:1::1, 2001:1::2, 2001:1::3, AMT
-    // 2001:3::/32 e AS112 2001:4:112::/48.
+ // Dentro do 2000::/3, os special-purpose não-globais:
+ // documentação 2001:db8::/32 e 3fff::/20 (RFC 9637) e o
+ // bloco IETF 2001::/23 INTEIRO (benchmarking 2001:2::/48,
+ // ORCHID antigo 2001:10::/28, ORCHIDv2 2001:20::/28 e
+ // DET 2001:30::/28 são identificadores/teste, não host
+ // de stream), fora só as exceções globais do registro:
+ // anycast 2001:1::1, 2001:1::2, 2001:1::3, AMT
+ // 2001:3::/32 e AS112 2001:4:112::/48.
     if (g0 === 0x2001 && g1 === 0x0db8) return true;
     if (g0 === 0x3fff && g1 < 0x1000) return true;
     if (g0 === 0x2001 && g1 < 0x0200) {
@@ -410,12 +569,12 @@ function isPrivateHost(hostname) {
     return ipv4NaoGlobal(Number(m[1]), Number(m[2]),
       Number(m[3]), Number(m[4]));
   }
-  // TLD numérico (exemplo.123, exemplo.0x7f): navegador
-  // trata como tentativa de IP e recusa; aqui também.
+ // TLD numérico (exemplo.123, exemplo.0x7f): navegador
+ // trata como tentativa de IP e recusa; aqui também.
   const tld = host.split(".").pop() || "";
   if (/^(?:\d+|0x[0-9a-f]+)$/.test(tld)) return true;
-  // Rótulo único (sem ponto) é nome da rede local (intranet,
-  // servidor, roteador), nunca endereço público da rádio.
+ // Rótulo único (sem ponto) é nome da rede local (intranet,
+ // servidor, roteador), nunca endereço público da rádio.
   if (!host.includes(".")) return true;
   return false;
 }
@@ -431,8 +590,8 @@ function hostCruDaUrl(bruto) {
     : autoridade.split(":")[0];
 }
 function hostDaUrlValidoEditor(bruto) {
-  // Host cru da autoridade pela validação do editor; IPv6
-  // entre colchetes quem confere é isPrivateHost no parseado.
+ // Host cru da autoridade pela validação do editor; IPv6
+ // entre colchetes quem confere é isPrivateHost no parseado.
   const hostCru = hostCruDaUrl(bruto);
   if (!hostCru) return false;
   return hostCru.startsWith("[") || hostEditorValido(hostCru);
@@ -440,42 +599,93 @@ function hostDaUrlValidoEditor(bruto) {
 function validHttpsUrl(value) {
   if (typeof value !== "string") return "";
   const bruto = value.trim();
-  // Espaço/controle/aspas/<>`\\ em qualquer parte: o editor
-  // recusa e o parser apagaria/reescreveria em silêncio
-  // ("local<TAB>host" -> localhost). Sem "//" também recusa,
-  // igual ao editor (https:exemplo.com não é endereço salvo).
+ // Espaço/controle/aspas/<>`\\ em qualquer parte: o editor
+ // recusa e o parser apagaria/reescreveria em silêncio
+ // ("local<TAB>host" -> localhost). Sem "//" também recusa,
+ // igual ao editor (https:exemplo.com não é endereço salvo).
   if (/[\u0000-\u0020\u007f"'<>`\\]/.test(bruto)) return "";
   if (!hostDaUrlValidoEditor(bruto)) return "";
   try {
     const parsed = new URL(bruto);
     if (parsed.protocol !== "https:" || parsed.username || parsed.password) return "";
     if (parsed.port === "0") return ""; // editor: porta 1..65535
-    // Rede local/privada recusada em qualquer https (stream, música,
-    // redes, slide): o navegador do ouvinte não pode ser usado para
-    // sondar a rede local dele, e endereço local não toca p/ fora.
+ // Rede local/privada recusada em qualquer https (stream, música,
+ // redes, slide): o navegador do ouvinte não pode ser usado para
+ // sondar a rede local dele, e endereço local não toca p/ fora.
     if (isPrivateHost(parsed.hostname)) return "";
     return parsed.href;
   } catch (_) {
     return "";
   }
 }
-// Link de slide: https:// ou tel: (só dígitos, "+" opcional).
+// Link de slide: https:// ou tel: brasileiro de verdade.
+// Aceita tel:+55DDDnumero ou tel:DDDnumero: DDD válido,
+// celular com 9 dígitos começando em 9, fixo com 8 dígitos
+// começando em 2-5. Igual ao editor (telefone_br_valido).
+const DDDS_BR = new Set(("11 12 13 14 15 16 17 18 19 21 22 24 27 28 " +
+  "31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 " +
+  "61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 " +
+  "86 87 88 89 91 92 93 94 95 96 97 98 99").split(" "));
+function telefoneBrValido(value) {
+  const m = /^tel:(\+55)?(\d{2})(\d{8,9})$/.exec(
+    typeof value === "string" ? value.trim() : "");
+  if (!m || !DDDS_BR.has(m[2])) return "";
+  const numero = m[3];
+  const ok = numero.length === 9 ? numero[0] === "9"
+    : numero[0] >= "2" && numero[0] <= "5";
+  return ok ? "tel:+55" + m[2] + numero : "";
+}
+function formatarTelefoneBr(link) {
+  const m = /^tel:\+55(\d{2})(\d{4,5})(\d{4})$/.exec(link || "");
+  return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : "";
+}
 function validSlideLink(value) {
   const v = typeof value === "string" ? value.trim() : "";
-  if (/^tel:\+?\d{8,15}$/.test(v)) return v;
+  if (v.startsWith("tel:")) return telefoneBrValido(v);
   return validHttpsUrl(v);
+}
+// Definição ÚNICA de texto visível, igual à do editor
+// (Editar_App.pyw validar: tem_bidi_controle/tem_texto_visivel):
+// - proibido em qualquer posição: controle C0/C1
+// (U+0000-001F, U+007F-009F), marcas bidi U+200E/U+200F/
+// U+FEFF, embedding/override U+202A-202E e isolate
+// U+2066-2069;
+// - visível de verdade: pelo menos um caractere de categoria
+// Unicode L/N/S/P (letra/número/símbolo/pontuação), fora os
+// preenchimentos invisíveis U+115F/U+1160/U+2800/U+3164/
+// U+FFA0/U+FFFC. Marca combinante solta (U+0301), soft
+// hyphen (U+00AD), U+061C e uso privado (U+E000) sozinhos
+// NÃO são texto: editor barra e o app descarta igual.
+// Comprimento conta CODE POINTS ([...s].length), como o len
+// do editor: emoji fora do BMP vale 1, não 2 unidades UTF-16.
+const TEXTO_PROIBIDO =
+  /[\u0000-\u001f\u007f-\u009f\u200e\u200f\ufeff\u202a-\u202e\u2066-\u2069]/;
+const TEXTO_VISIVEL_CHAR = /[\p{L}\p{N}\p{S}\p{P}]/u;
+const TEXTO_PREENCHIMENTO = new Set(
+  ["\u115f", "\u1160", "\u2800", "\u3164", "\uffa0", "\ufffc"]);
+function temTextoVisivel(valor) {
+  for (const c of valor) {
+    if (!TEXTO_PREENCHIMENTO.has(c) && TEXTO_VISIVEL_CHAR.test(c)) {
+      return true;
+    }
+  }
+  return false;
 }
 // Teto por campo: nome/slogan 120, título de slide 120, texto de
 // slide 240 de verdade, URL do stream 2048 (link longo não corta).
 function cfgText(value, max) {
   const teto = (typeof max === "number" && max > 0) ? max : 120;
-  if (typeof value !== "string") return "";
-  // Controle e bidi (U+202A-E, U+2066-9) plantados somem: nome ou
-  // slide não pode inverter/esconder texto na tela do ouvinte.
-  const limpo = value.replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "")
+  if (typeof value !== "string" || value === "") return "";
+ // Controle e bidi plantados somem: nome ou slide não pode
+ // inverter/esconder texto na tela do ouvinte.
+  const limpo = value.replace(
+    /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "")
     .trim();
-  // Corte por code points: emoji no limite não vira surrogate partido.
-  return Array.from(limpo).slice(0, teto).join("");
+ // Corte por code points: emoji no limite não vira surrogate partido.
+  const cortado = Array.from(limpo).slice(0, teto).join("");
+ // Só invisível (ZWSP, marca solta, uso privado...) vale vazio:
+ // quem chama cai no padrão/reserva em vez de mostrar branco.
+  return temTextoVisivel(cortado) ? cortado : "";
 }
 
 // ---------- Cores: só pelo editor/config ----------
@@ -495,8 +705,8 @@ function validColor(value) {
 }
 const _luminanciaCache = new Map();
 function corLuminancia(hex) {
-  // Cache: a correção de cores testa muitas misturas e os
-  // fundos compostos se repetem entre tentativas.
+ // Cache: a correção de cores testa muitas misturas e os
+ // fundos compostos se repetem entre tentativas.
   const guardada = _luminanciaCache.get(hex);
   if (guardada !== undefined) return guardada;
   const n = parseInt(hex.slice(1), 16);
@@ -520,7 +730,7 @@ function contraste(a, b) {
   Object.keys(COLOR_MAP).forEach((key) => {
     candidatos[key] = validColor(cfg.cores && cfg.cores[key]);
   });
-  // Padrões reais do CSS desta rádio (fundo/texto diferem por rádio).
+ // Padrões reais do CSS desta rádio (fundo/texto diferem por rádio).
   let padrao = {};
   try {
     const cs = getComputedStyle(document.documentElement);
@@ -529,10 +739,10 @@ function contraste(a, b) {
     });
   } catch (_) { padrao = {}; }
   const efetiva = (key) => candidatos[key] || padrao[key] || "";
-  // Cache de misturas: a correção testa centenas de
-  // percentuais e os compostos (radial/cartão/superfície)
-  // se repetem entre tentativas — sem cache, conjunto
-  // inviável travava a abertura por 0,4-0,8s.
+ // Cache de misturas: a correção testa centenas de
+ // percentuais e os compostos (radial/cartão/superfície)
+ // se repetem entre tentativas — sem cache, conjunto
+ // inviável travava a abertura por 0,4-0,8s.
   const _misturaCache = new Map();
   const misturar = (cor, alvo, fracao) => {
     const chave = cor + "|" + alvo + "|" + fracao;
@@ -550,13 +760,13 @@ function contraste(a, b) {
     if (_misturaCache.size < 8192) _misturaCache.set(chave, resultado);
     return resultado;
   };
-  // PIOR PONTO da tela, não só o fundo chapado: o texto mora no
-  // card (texto a 7% sobre o fundo) e o topo tem o radial do
-  // destaque a 28% sobre o degradê. Fundo branco + texto preto
-  // com suave/destaque aprovados no fundo chapado caíam para
-  // ~3,05:1 e ~1,98:1 no card+radial. Toda validação/correção
-  // abaixo confere os 4 fundos compostos dos dois extremos do
-  // degradê: chapado, radial, card e card sobre radial.
+ // PIOR PONTO da tela, não só o fundo chapado: o texto mora no
+ // card (texto a 7% sobre o fundo) e o topo tem o radial do
+ // destaque a 28% sobre o degradê. Fundo branco + texto preto
+ // com suave/destaque aprovados no fundo chapado caíam para
+ // ~3,05:1 e ~1,98:1 no card+radial. Toda validação/correção
+ // abaixo confere os 4 fundos compostos dos dois extremos do
+ // degradê: chapado, radial, card e card sobre radial.
   const _fundosCache = new Map();
   const fundosPior = (ctx) => {
     const chave = ctx.fundo + "|" + ctx.fundo2 + "|" +
@@ -571,10 +781,10 @@ function contraste(a, b) {
         compostos.push(misturar(fundo, ctx.texto, 0.07));
         compostos.push(misturar(radial, ctx.texto, 0.07));
       }
-      // Superfícies derivadas do texto (now-playing 8%,
-      // botões/ícone/select 9% de var(--text)) moram SOBRE
-      // card/radial: aproximam o fundo do texto nos dois
-      // temas. Entram compostas sobre cada fundo acima.
+ // Superfícies derivadas do texto (now-playing 8%,
+ // botões/ícone/select 9% de var(--text)) moram SOBRE
+ // card/radial: aproximam o fundo do texto nos dois
+ // temas. Entram compostas sobre cada fundo acima.
       const tintaSuperficie = ctx.texto || "#ffffff";
       compostos.forEach((composto) => {
         fundos.push(composto);
@@ -590,21 +800,21 @@ function contraste(a, b) {
     fundo: efetiva("fundo"), fundo2: efetiva("fundo2"),
     texto: efetiva("texto"), destaque: efetiva("destaque")
   }, extra || {});
-  // Mesmo conjunto de fundos do fundosPior, conferido do
-  // composto mais provável de reprovar (superfície 9% sobre
-  // cartão sobre radial) para trás, gerando cada fundo só
-  // quando precisa e parando no primeiro que reprova —
-  // mesmo booleano de conferir a lista inteira (é a ordem
-  // que a simulação do editor já usava), sem montar 24
-  // misturas por tentativa. Hex final não muda: só a ordem
-  // e o custo da conferência.
+ // Mesmo conjunto de fundos do fundosPior, conferido do
+ // composto mais provável de reprovar (superfície 9% sobre
+ // cartão sobre radial) para trás, gerando cada fundo só
+ // quando precisa e parando no primeiro que reprova —
+ // mesmo booleano de conferir a lista inteira (é a ordem
+ // que a simulação do editor já usava), sem montar 24
+ // misturas por tentativa. Hex final não muda: só a ordem
+ // e o custo da conferência.
   const _legivelCache = new Map();
   const legivelPior = (cor, minimo, ctx) => {
     if (!cor) return false;
     const c = ctx || contexto();
-    // Memoização do booleano puro (cor, mínimo, contexto):
-    // as voltas de correção e o conjuntoOk repetem a mesma
-    // conferência muitas vezes no conjunto inviável.
+ // Memoização do booleano puro (cor, mínimo, contexto):
+ // as voltas de correção e o conjuntoOk repetem a mesma
+ // conferência muitas vezes no conjunto inviável.
     const chave = cor + "|" + minimo + "|" + c.fundo + "|" +
       c.fundo2 + "|" + c.texto + "|" + c.destaque;
     const guardado = _legivelCache.get(chave);
@@ -642,16 +852,16 @@ function contraste(a, b) {
     return Boolean(cor) && [c.fundo, c.fundo2].filter(Boolean)
       .every((fundo) => contraste(cor, fundo) >= minimo);
   };
-  // Mistura em direção ao alvo até ler no pior ponto. O ctx da
-  // tentativa reflete a cor nova onde ela mesma compõe o fundo
-  // (texto no card, destaque no radial), senão a conta mente.
+ // Mistura em direção ao alvo até ler no pior ponto. O ctx da
+ // tentativa reflete a cor nova onde ela mesma compõe o fundo
+ // (texto no card, destaque no radial), senão a conta mente.
   const ajustar = (cor, alvo, minimo, ctxDe) => {
     if (!cor || !alvo) return "";
     if (legivelPior(cor, minimo, ctxDe(cor))) return cor;
-    // Busca binária do menor percentual: misturar em direção
-    // ao alvo afasta a luminância monotonicamente e o trecho
-    // legível é o final do caminho (conferido em grade); sem
-    // o alvo legível, nenhum percentual intermediário salva.
+ // Busca binária do menor percentual: misturar em direção
+ // ao alvo afasta a luminância monotonicamente e o trecho
+ // legível é o final do caminho (conferido em grade); sem
+ // o alvo legível, nenhum percentual intermediário salva.
     const fim = misturar(cor, alvo, 1);
     if (!legivelPior(fim, minimo, ctxDe(fim))) return "";
     let lo = 1, hi = 100;
@@ -667,19 +877,19 @@ function contraste(a, b) {
     return misturar(cor, alvo, lo / 100);
   };
   const aplicarTintaEErro = (erroPior) => {
-    // Ícone/texto/spinner sobre o botão de destaque: tinta clara
-    // se o destaque efetivo for escuro, escura se for claro. O
-    // spinner usa a mesma tinta (--gold-ink), nunca cor fixa.
+ // Ícone/texto/spinner sobre o botão de destaque: tinta clara
+ // se o destaque efetivo for escuro, escura se for claro. O
+ // spinner usa a mesma tinta (--gold-ink), nunca cor fixa.
     const destaque = efetiva("destaque");
     if (destaque) {
-      // Destaque como TEXTO PEQUENO (rótulo "Tocando agora",
-      // separador, hora/título se o dono encolher a fonte):
-      // 4,5:1 no pior ponto via --gold-text derivado do
-      // destaque (mistura em direção ao texto até ler; o
-      // radial continua o destaque original, por isso o
-      // contexto não troca o destaque). Destaque do botão/
-      // foco/radial segue 3:1 — forçar 4,5 nele inteiro
-      // branqueava a paleta entregue (radial dele mesmo).
+ // Destaque como TEXTO PEQUENO (rótulo "Tocando agora",
+ // separador, hora/título se o dono encolher a fonte):
+ // 4,5:1 no pior ponto via --gold-text derivado do
+ // destaque (mistura em direção ao texto até ler; o
+ // radial continua o destaque original, por isso o
+ // contexto não troca o destaque). Destaque do botão/
+ // foco/radial segue 3:1 — forçar 4,5 nele inteiro
+ // branqueava a paleta entregue (radial dele mesmo).
       const alvoTexto = efetiva("texto") ||
         (legivelPior("#ffffff", 4.5) ? "#ffffff" : "#000000");
       const goldTexto = ajustar(destaque, alvoTexto, 4.5,
@@ -693,10 +903,10 @@ function contraste(a, b) {
         ["#ffffff", "#231a02", "#000000"].reduce((a, b) =>
           pior(b) > pior(a) ? b : a));
     }
-    // Cor de erro acompanha o conjunto: o #fecaca fixo lia
-    // 1,45:1 sobre fundo branco. Escolhe o vermelho mais claro
-    // que lê 4,5:1 (no tema escuro padrão continua o #fecaca);
-    // sem vermelho bastante, mistura em direção ao texto.
+ // Cor de erro acompanha o conjunto: o #fecaca fixo lia
+ // 1,45:1 sobre fundo branco. Escolhe o vermelho mais claro
+ // que lê 4,5:1 (no tema escuro padrão continua o #fecaca);
+ // sem vermelho bastante, mistura em direção ao texto.
     const textoEfetivo = efetiva("texto");
     if (efetiva("fundo") && textoEfetivo) {
       const vermelhos = ["#fecaca", "#fca5a5", "#f87171", "#ef4444",
@@ -714,26 +924,26 @@ function contraste(a, b) {
         erro = ajustar(melhor, textoEfetivo, 4.5,
           () => contexto()) || textoEfetivo;
         if (!erroPior && !legivelPlano(erro, 4.5)) {
-          // Tema padrão: erro continua o de sempre se a mistura
-          // pelo pior ponto não for o critério (ver abaixo).
+ // Tema padrão: erro continua o de sempre se a mistura
+ // pelo pior ponto não for o critério (ver abaixo).
           erro = vermelhos.find((cor) => legivelPlano(cor, 4.5)) || erro;
         }
       }
       document.documentElement.style.setProperty("--erro", erro);
     }
   };
-  // Sem cor nenhuma no config, o tema padrão do CSS fica
-  // INTACTO (nem suave/erro padrão são "corrigidos"): a conta
-  // do pior ponto vale para conjunto que o dono mexeu.
+ // Sem cor nenhuma no config, o tema padrão do CSS fica
+ // INTACTO (nem suave/erro padrão são "corrigidos"): a conta
+ // do pior ponto vale para conjunto que o dono mexeu.
   if (!Object.values(candidatos).some(Boolean)) {
     aplicarTintaEErro(true);
     return;
   }
-  // Só um fundo escolhido e o outro é o padrão oposto (ex.: só
-  // fundo branco, fundo2 azul-escuro): nenhum texto lê 4,5:1
-  // nos dois e o tema era descartado em silêncio. Corrige o
-  // conjunto: o fundo não escolhido acompanha o escolhido
-  // (degradê chapado) e texto/suave/destaque derivam dele.
+ // Só um fundo escolhido e o outro é o padrão oposto (ex.: só
+ // fundo branco, fundo2 azul-escuro): nenhum texto lê 4,5:1
+ // nos dois e o tema era descartado em silêncio. Corrige o
+ // conjunto: o fundo não escolhido acompanha o escolhido
+ // (degradê chapado) e texto/suave/destaque derivam dele.
   const parInviavel = (f1, f2) => {
     if (!f1 || !f2) return false;
     const lo = Math.min(corLuminancia(f1), corLuminancia(f2));
@@ -748,16 +958,16 @@ function contraste(a, b) {
     if (candidatos.fundo) candidatos.fundo2 = candidatos.fundo;
     else candidatos.fundo = candidatos.fundo2;
   }
-  // Os dois fundos escolhidos se contradizem (nenhum texto lê
-  // nos dois, ex.: preto + branco): NÃO caem para o padrão.
-  // A garantia do conjunto no fim move os fundos o mínimo
-  // necessário a partir deste conjunto original do dono.
+ // Os dois fundos escolhidos se contradizem (nenhum texto lê
+ // nos dois, ex.: preto + branco): NÃO caem para o padrão.
+ // A garantia do conjunto no fim move os fundos o mínimo
+ // necessário a partir deste conjunto original do dono.
   const conjuntoOriginal = Object.assign({}, candidatos);
-  // Texto é a âncora (4,5:1 no pior ponto). Quem não lê é
-  // corrigido em direção ao extremo que mais lê nos fundos
-  // (preto em fundo claro, branco em fundo escuro), não
-  // descartado: fundo claro com texto padrão branco vira texto
-  // escuro e o tema claro do dono permanece.
+ // Texto é a âncora (4,5:1 no pior ponto). Quem não lê é
+ // corrigido em direção ao extremo que mais lê nos fundos
+ // (preto em fundo claro, branco em fundo escuro), não
+ // descartado: fundo claro com texto padrão branco vira texto
+ // escuro e o tema claro do dono permanece.
   const garantirTexto = () => {
     const texto = efetiva("texto");
     if (!texto) return true;
@@ -772,14 +982,14 @@ function contraste(a, b) {
       if (corrigido !== candidatos.texto) candidatos.texto = corrigido;
       return true;
     }
-    // Radial do destaque derrubando o texto (ex.: só
-    // destaque:#ffffff sem fundos no config clareia o pior
-    // ponto e texto/suave/erro caíam p/ ~4,28/4,09:1; destaque
-    // escuro com texto escuro faz o simétrico): afasta o
-    // destaque do texto o mínimo necessário (tom preservado,
-    // nos dois sentidos, mesmo se o destaque for o padrão)
-    // até o texto ler 4,5:1 no pior ponto — fundo e texto do
-    // dono não mudam nesta etapa.
+ // Radial do destaque derrubando o texto (ex.: só
+ // destaque:#ffffff sem fundos no config clareia o pior
+ // ponto e texto/suave/erro caíam p/ ~4,28/4,09:1; destaque
+ // escuro com texto escuro faz o simétrico): afasta o
+ // destaque do texto o mínimo necessário (tom preservado,
+ // nos dois sentidos, mesmo se o destaque for o padrão)
+ // até o texto ler 4,5:1 no pior ponto — fundo e texto do
+ // dono não mudam nesta etapa.
     const destaqueAtual = efetiva("destaque");
     if (destaqueAtual) {
       const longeDoTexto = extremo === "#000000"
@@ -804,23 +1014,23 @@ function contraste(a, b) {
         return true;
       }
     }
-    // Nenhum ajuste de texto/destaque salva: quem move o
-    // fundo é a garantia do conjunto no fim, a partir do
-    // conjunto original (mínimo necessário, config parcial
-    // ou cheia) — aqui nada é descartado nem resetado.
+ // Nenhum ajuste de texto/destaque salva: quem move o
+ // fundo é a garantia do conjunto no fim, a partir do
+ // conjunto original (mínimo necessário, config parcial
+ // ou cheia) — aqui nada é descartado nem resetado.
     return false;
   };
   garantirTexto();
-  // Suave (4,5:1) e destaque (3:1, botão/foco/radial) no
-  // pior ponto: o destaque como texto pequeno (rótulo
-  // "Tocando agora", separador, título de slide) lê 4,5:1
-  // pelo --gold-text derivado em aplicarTintaEErro, sem
-  // branquear a paleta; tinta do botão continua 3:1.
-  // Cor do dono que já lê fica intacta; a que não lê (ou o
-  // padrão que ficou ilegível no fundo novo) mistura em
-  // direção ao texto âncora até ler. Destaque mexe no radial
-  // e texto mexe no card, então repete a volta
-  // até o conjunto inteiro fechar no pior ponto.
+ // Suave (4,5:1) e destaque (3:1, botão/foco/radial) no
+ // pior ponto: o destaque como texto pequeno (rótulo
+ // "Tocando agora", separador, título de slide) lê 4,5:1
+ // pelo --gold-text derivado em aplicarTintaEErro, sem
+ // branquear a paleta; tinta do botão continua 3:1.
+ // Cor do dono que já lê fica intacta; a que não lê (ou o
+ // padrão que ficou ilegível no fundo novo) mistura em
+ // direção ao texto âncora até ler. Destaque mexe no radial
+ // e texto mexe no card, então repete a volta
+ // até o conjunto inteiro fechar no pior ponto.
   const corrigirSuaveDestaque = () => {
     for (let volta = 0; volta < 4; volta += 1) {
       let mudou = false;
@@ -830,11 +1040,11 @@ function contraste(a, b) {
             contexto({ destaque: efetiva("destaque") }))) {
         const novo = ajustar(efetiva("destaque"), textoEfetivo, 3,
           (tentativa) => contexto({ destaque: tentativa }));
-        // Conjunto, não descarte: em fundo claro, escurecer o
-        // destaque p/ 3:1 escurece o radial e derruba o texto
-        // corrigido "na risca" — descartar o novo deixava o
-        // destaque a ~1:1. Aplica e regarante o texto (ele
-        // escurece mais um pouco, ou o fundo cede no limite).
+ // Conjunto, não descarte: em fundo claro, escurecer o
+ // destaque p/ 3:1 escurece o radial e derruba o texto
+ // corrigido "na risca" — descartar o novo deixava o
+ // destaque a ~1:1. Aplica e regarante o texto (ele
+ // escurece mais um pouco, ou o fundo cede no limite).
         if (novo) {
           candidatos.destaque = novo;
           mudou = true;
@@ -861,23 +1071,23 @@ function contraste(a, b) {
       }
       if (!mudou) break;
     }
-    // Última palavra é do texto (4,5:1 no pior ponto): se a
-    // volta acima mexeu no destaque, limita de novo se preciso.
+ // Última palavra é do texto (4,5:1 no pior ponto): se a
+ // volta acima mexeu no destaque, limita de novo se preciso.
     garantirTexto();
   };
   corrigirSuaveDestaque();
-  // Garantia do CONJUNTO: se texto/suave/destaque ainda não
-  // fecham juntos no pior ponto (nenhum ajuste de texto/
-  // destaque/suave salvou — ex.: fundos em lados opostos com
-  // radial/superfícies compostos, em config parcial ou cheia),
-  // move fundo/fundo2 o mínimo necessário (menor percentual,
-  // direção que fechar primeiro) e recorrigue o resto sobre o
-  // fundo novo, até texto/suave >=4,5:1 e destaque >=3:1
-  // (texto pequeno do destaque: --gold-text 4,5:1 derivado).
-  // O erro deriva do texto depois, então
-  // fecha junto. Conjunto
-  // que já fecha (paleta entregue, exemplos do manual) não é
-  // tocado: nenhum ajuste.
+ // Garantia do CONJUNTO: se texto/suave/destaque ainda não
+ // fecham juntos no pior ponto (nenhum ajuste de texto/
+ // destaque/suave salvou — ex.: fundos em lados opostos com
+ // radial/superfícies compostos, em config parcial ou cheia),
+ // move fundo/fundo2 o mínimo necessário (menor percentual,
+ // direção que fechar primeiro) e recorrigue o resto sobre o
+ // fundo novo, até texto/suave >=4,5:1 e destaque >=3:1
+ // (texto pequeno do destaque: --gold-text 4,5:1 derivado).
+ // O erro deriva do texto depois, então
+ // fecha junto. Conjunto
+ // que já fecha (paleta entregue, exemplos do manual) não é
+ // tocado: nenhum ajuste.
   const conjuntoOk = () => {
     const t = efetiva("texto"), sv = efetiva("textoSuave");
     const d = efetiva("destaque");
@@ -892,17 +1102,17 @@ function contraste(a, b) {
     const textoBase = base.texto || padrao.texto || "#ffffff";
     const direcoes = corLuminancia(textoBase) >= 0.18
       ? ["#000000", "#ffffff"] : ["#ffffff", "#000000"];
-    // Busca BINÁRIA do menor percentual por direção, em vez
-    // de varrer 1..100 nas duas (até 200 conjuntos inteiros
-    // recalculados travando a abertura): cada direção é
-    // testada em 100% e, fechando lá, a busca mantém o
-    // invariante "hi fecha" até o menor percentual que
-    // fecha — no máximo 8 conjuntos por direção, com os
-    // mesmos mínimos garantidos pelo conjuntoOk final.
-    // Vence o menor percentual; empate fica com a primeira
-    // direção, como na varredura antiga. A simulação do
-    // editor faz exatamente esta busca, na mesma ordem,
-    // para o hex final ser o mesmo.
+ // Busca BINÁRIA do menor percentual por direção, em vez
+ // de varrer 1..100 nas duas (até 200 conjuntos inteiros
+ // recalculados travando a abertura): cada direção é
+ // testada em 100% e, fechando lá, a busca mantém o
+ // invariante "hi fecha" até o menor percentual que
+ // fecha — no máximo 8 conjuntos por direção, com os
+ // mesmos mínimos garantidos pelo conjuntoOk final.
+ // Vence o menor percentual; empate fica com a primeira
+ // direção, como na varredura antiga. A simulação do
+ // editor faz exatamente esta busca, na mesma ordem,
+ // para o hex final ser o mesmo.
     const tentar = (pct, direcao) => {
       Object.assign(candidatos, base);
       if (f1) candidatos.fundo = misturar(f1, direcao, pct / 100);
@@ -912,9 +1122,9 @@ function contraste(a, b) {
       return conjuntoOk();
     };
     const buscar = (direcao, teto) => {
-      // teto: percentual que a outra direção já fechou; só
-      // interessa fechar com MENOS (empate fica com a
-      // primeira), então a busca para em teto - 1.
+ // teto: percentual que a outra direção já fechou; só
+ // interessa fechar com MENOS (empate fica com a
+ // primeira), então a busca para em teto - 1.
       const hiMax = teto ? teto - 1 : 100;
       if (hiMax < 1 || !tentar(hiMax, direcao)) return 0;
       let lo = 1, hi = hiMax;
@@ -936,13 +1146,13 @@ function contraste(a, b) {
       }
     }
     if (melhorPct) {
-      // Reexecuta o vencedor para deixar candidatos no
-      // estado dele (a busca da outra direção mexeu depois).
+ // Reexecuta o vencedor para deixar candidatos no
+ // estado dele (a busca da outra direção mexeu depois).
       fechou = tentar(melhorPct, melhorDirecao);
     }
     if (!fechou) {
-      // Último recurso (sem fundo/padrão utilizável): conjunto
-      // padrão do CSS, nunca tela ilegível.
+ // Último recurso (sem fundo/padrão utilizável): conjunto
+ // padrão do CSS, nunca tela ilegível.
       Object.assign(candidatos, base);
       candidatos.fundo = "";
       candidatos.fundo2 = "";
@@ -953,11 +1163,11 @@ function contraste(a, b) {
       corrigirSuaveDestaque();
     }
   }
-  // destaque2 é a outra ponta do degradê do play: a tinta
-  // (ícone do botão, não texto pequeno) precisa de 3:1 nas
-  // DUAS pontas, senão metade do botão fica
-  // ilegível. Sem tinta que sirva, destaque2 volta ao padrão
-  // (se ele resolve) ou iguala o destaque já corrigido.
+ // destaque2 é a outra ponta do degradê do play: a tinta
+ // (ícone do botão, não texto pequeno) precisa de 3:1 nas
+ // DUAS pontas, senão metade do botão fica
+ // ilegível. Sem tinta que sirva, destaque2 volta ao padrão
+ // (se ele resolve) ou iguala o destaque já corrigido.
   const d1Final = efetiva("destaque");
   const d2Final = efetiva("destaque2");
   if (d1Final && d2Final) {
@@ -983,11 +1193,16 @@ function contraste(a, b) {
 // ---------- Textos e tamanhos da tela (editor/config) ----------
 // Texto plantado/inválido (não-texto, vazio, gigante, controle)
 // volta ao padrão; tudo entra por textContent, nunca como HTML.
-// {nome}, {slogan}, {minutos}, {segundos}, {link} e {imagem}
-// são trocados na hora de mostrar.
+// {nome}, {slogan}, {link}, {imagem}, {minutos} e
+// {tempo} são trocados na hora de mostrar; {numero} só
+// vale no slideLigue (número formatado do slide tel:).
 const TEXTOS_PADRAO = {
+  playerOficialBotao: "Ouvir no player oficial",
+  playerOficialAviso: "O player oficial precisa de internet e não carregou aqui. Toque no botão abaixo para ouvir no player oficial da rádio.",
   botaoProgramacao: "Programação",
   aSeguir: "A seguir",
+  aSeguirAmanha: "A seguir (amanhã)",
+  programacaoSemGrade: "A grade deste dia ainda não foi cadastrada. A rádio segue no ar.",
   programacaoVazia: "Sem programas cadastrados para este dia.",
   programacaoErro: "Não foi possível carregar. Abra o app pelo endereço publicado na internet e confira a internet.",
   noArAgora: "No ar agora",
@@ -995,30 +1210,11 @@ const TEXTOS_PADRAO = {
   participeTitulo: "Participe",
   participeFechar: "Fechar",
   participeAviso: "Cada opção abre o WhatsApp com a mensagem pronta.",
-  partOracao: "Pedido de oração",
-  partOracaoSub: "Queremos orar por você",
-  partOracaoMsg: "Olá, {nome}! Quero fazer um pedido de oração:",
-  partTestemunho: "Meu testemunho",
-  partTestemunhoSub: "Conte o que Deus fez",
-  partTestemunhoMsg: "Olá, {nome}! Quero contar meu testemunho:",
-  partAudio: "Mandar um áudio",
-  partAudioSub: "Grave no WhatsApp",
-  partAudioMsg: "Olá, {nome}! Vou mandar um áudio para a rádio.",
-  partMusica: "Pedir música",
-  partMusicaSub: "Escolha seu louvor",
-  partVoto: "Votar no louvor",
-  partVotoSub: "O destaque da semana",
-  partVotoMsg: "Olá, {nome}! Meu voto para o louvor da semana é:",
-  tocandoAgora: "Tocando agora",
-  statusParado: "Toque em ▶ para ouvir",
-  statusTocando: "Você está ouvindo {nome} ao vivo.",
-  statusConectando: "Conectando à rádio…",
-  statusReconectando: "Reconectando…",
-  statusCarregando: "Carregando o áudio…",
-  statusPausado: "Pausado. Toque em ▶ para ouvir de novo.",
-  statusErroConexao: "Não consegui conectar ao stream. Confira se a rádio está no ar e toque para tentar de novo.",
-  statusDesligado: "Desligado pelo temporizador. Toque em ▶ para ouvir de novo.",
+  participeSemWhatsApp: "WhatsApp da rádio ainda não configurado neste app.",
+  participeSemOpcoes: "Nenhuma opção do Participe cadastrada neste app.",
+  statusDesligado: "Rádio desligada pelo temporizador.",
   statusVaiDesligar: "A rádio vai desligar sozinha em {minutos} minutos.",
+  botaoLigarPlayer: "Ligar o player",
   statusInstalado: "Aplicativo instalado. Bom som!",
   botaoInstalar: "📲 Instalar o app",
   botaoInstalado: "✅ Aplicativo instalado",
@@ -1027,10 +1223,14 @@ const TEXTOS_PADRAO = {
   botaoPedirMusica: "Pedir música no WhatsApp",
   pausarSlides: "Pausar slides",
   retomarSlides: "Retomar slides",
+  desligarRotulo: "Desligar sozinho",
   desligarNao: "Desligar: não",
   desligar15: "Desligar: 15 min",
   desligar30: "Desligar: 30 min",
   desligar60: "Desligar: 1 hora",
+  desligarAgora: "Desligar agora",
+  desligarContagem: "Desliga em {tempo}",
+  desligarCancelado: "Desligar sozinho cancelado.",
   instalarArquivo: "Para instalar, primeiro publique a página no GitHub Pages e abra o endereço https:// no celular. Abrindo o arquivo solto, o navegador não instala.",
   instalarIos: "No iPhone/iPad: toque em Compartilhar no navegador e depois em “Adicionar à Tela de Início”.",
   instalarAndroid: "No Android: abra o menu ⋮ do Chrome e toque em “Instalar app” ou “Adicionar à tela inicial”. Se a opção não aparecer, feche e abra o link de novo depois de alguns segundos.",
@@ -1038,47 +1238,68 @@ const TEXTOS_PADRAO = {
   jaInstalado: "O aplicativo já está instalado neste aparelho.",
   linkCopiado: "Link copiado. É só colar onde quiser compartilhar.",
   compartilharTexto: "Ouça {nome} ao vivo: {slogan}",
-  erroStreamSemLink: "Falta configurar o link do stream no arquivo config.js.",
-  erroStreamInvalido: "O link do stream no config.js não é um endereço válido.",
-  erroStreamSenha: "O link do stream não pode conter senha. Cole só o endereço de escuta.",
-  erroStreamProtocolo: "O link do stream precisa começar com https://.",
-  erroStreamHttp: "O stream está em http:// e o navegador bloqueia. É preciso um link https://.",
-  erroStreamLocal: "O link do stream aponta para a rede local e não toca para o ouvinte. É preciso o endereço público https:// da rádio.",
-  statusSinalInstavel: "Sinal instável, aguardando o áudio…",
-  statusTransmissaoEncerrou: "A transmissão encerrou a conexão.",
-  statusNaoConectou: "Não consegui conectar.",
-  statusAudioTravou: "O áudio travou. Reconectando…",
-  statusSinalTravou: "O sinal travou. Reconectando…",
-  statusNovaTentativa: "Nova tentativa em {segundos}s…",
   copiarReserva: "Copie o endereço da barra do navegador: {link}",
   copiarSemLink: "Publique a página no GitHub Pages para ter um link para compartilhar.",
   pedirMusicaTexto: "Olá, {nome}! Quero pedir uma música:",
   slideImagemQuebradaTitulo: "Imagem do comercial não carregou",
   slideImagemQuebradaTexto: "Confira o nome do arquivo no config.js: {imagem}",
   slideImagemQuebradaCurta: "Imagem do comercial não carregou: confira o nome no config.js.",
-  toqueParaOuvir: "▶ Toque para ouvir"
+ // PADRÃO VAZIO de propósito: sem preencher, slide
+ // tel: com Texto vazio fica SEM legenda automática.
+  slideLigue: ""
 };
 const TEXTOS_MAX = 300;
-function textoTela(chave, vars) {
+// slideLigue: teto 120 e variáveis só {numero}/{nome}/
+// {slogan}, igual ao editor — variável errada ({numeros},
+// {link}...) ou chave solta descarta o texto inteiro
+// (volta ao padrão vazio), nunca aparece literal na tela.
+const SLIDE_LIGUE_MAX = 120;
+function variaveisSlideLigueOk(valor) {
+  const resto = valor.split("{numero}").join("")
+    .split("{nome}").join("").split("{slogan}").join("");
+  return !resto.includes("{") && !resto.includes("}");
+}
+// Modelo validado de um texto da tela, SEM substituir
+// variáveis — quem usa o mesmo modelo muitas vezes (slides)
+// valida uma vez só e reaplica com aplicarVars.
+function textoTelaModelo(chave) {
   const bruto = cfg.textos && cfg.textos[chave];
-  let valor = (typeof bruto === "string" && bruto.trim() &&
-    bruto.length <= TEXTOS_MAX && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(bruto))
+ // Mesma validação do editor (code points, proibidos e
+ // visível de verdade): texto que o editor aceita o app
+ // mostra; plantado inválido volta ao padrão. slideLigue
+ // vazio/ausente é o padrão válido (sem legenda), não erro.
+  const teto = chave === "slideLigue" ? SLIDE_LIGUE_MAX
+    : TEXTOS_MAX;
+  return (typeof bruto === "string" && bruto.trim() &&
+    [...bruto].length <= teto &&
+    !TEXTO_PROIBIDO.test(bruto) && temTextoVisivel(bruto) &&
+    (chave !== "slideLigue" || variaveisSlideLigueOk(bruto)))
     ? bruto.trim() : TEXTOS_PADRAO[chave];
+}
+function textoTela(chave, vars) {
+  return substituirVars(textoTelaModelo(chave), vars);
+}
+// Passada ÚNICA sobre o modelo: valor inserido nunca é
+// revarrido — {numero} (ou {nome}/{slogan}) escrito dentro
+// do nome/slogan/link é dado, não variável, e fica literal.
+// Variável desconhecida no modelo também fica literal.
+function aplicarVars(valor, dados) {
+  return valor.replace(/\{([^{}]+)\}/g, (inteiro, chave) =>
+    Object.prototype.hasOwnProperty.call(dados, chave)
+      ? String(dados[chave]) : inteiro);
+}
+function substituirVars(valor, vars) {
   const dados = Object.assign({
     nome: cfgText(cfg.nome) || "a rádio",
-    slogan: cfgText(cfg.slogan).slice(0, 120)
+    slogan: cfgText(cfg.slogan, 120)
   }, vars || {});
-  Object.keys(dados).forEach((k) => {
-    valor = valor.split("{" + k + "}").join(String(dados[k]));
-  });
-  return valor;
+  return aplicarVars(valor, dados);
 }
 const TAMANHOS = {
   hora: ["--fs-hora", 30, 18, 44, "px"],
   dataTemp: ["--fs-data-temp", 14, 10, 20, "px"],
   tituloSlide: ["--fs-titulo-slide", 20, 12, 34, "px"],
   textoSlide: ["--fs-texto-slide", 15, 10, 24, "px"],
-  musica: ["--fs-musica", 16, 11, 26, "px"],
   status: ["--fs-status", 14, 10, 22, "px"],
   botoes: ["--fs-botoes", 13, 10, 20, "px"],
   logoAltura: ["--logo-max", 18, 8, 30, "dvh"]
@@ -1096,65 +1317,32 @@ const TAMANHOS = {
   });
 })();
 
-const audio = $("audio");
-const playBtn = $("playBtn");
-const playIcon = $("playIcon");
-const pauseIcon = $("pauseIcon");
-const spinner = $("spinner");
 const statusEl = $("status");
-const volume = $("volume");
-const volumeRow = $("volumeRow");
-const muteBtn = $("muteBtn");
-const soundIcon = $("soundIcon");
-const muteIcon = $("muteIcon");
-const sleepTimer = $("sleepTimer");
 const installBtn = $("installBtn");
 const installHelp = $("installHelp");
 const shareBtn = $("shareBtn");
 const copyBtn = $("copyBtn");
 const whatsBtn = $("whatsBtn");
-const nowTitle = $("nowTitle");
-const autoplayOverlay = $("autoplayOverlay");
-const autoplayMainBtn = $("autoplayMainBtn");
-const autoplayCloseBtn = $("autoplayCloseBtn");
 
 // Textos visíveis vindos do editor/config (com padrão seguro).
 (function applyTextos() {
   const porId = {
-    nowLabel: "tocandoAgora", installBtn: "botaoInstalar",
+    installBtn: "botaoInstalar",
     shareBtn: "botaoCompartilhar", copyBtn: "botaoCopiar",
     whatsBtn: "botaoPedirMusica", slidesPause: "pausarSlides",
-    autoplayOverlayText: "toqueParaOuvir",
-    status: "statusParado"
+    casterFallback: "playerOficialBotao",
+    participeBtn: "participeBotao",
+    programacaoBtn: "botaoProgramacao",
+    casterLigarBtn: "botaoLigarPlayer",
+    casterDesligadoAviso: "statusDesligado"
   };
   Object.keys(porId).forEach((id) => {
     const el = $(id);
     if (el) el.textContent = textoTela(porId[id]);
   });
-  const opcoes = { "0": "desligarNao", "15": "desligar15",
-                   "30": "desligar30", "60": "desligar60" };
-  Array.from(sleepTimer.options).forEach((op) => {
-    if (opcoes[op.value]) op.textContent = textoTela(opcoes[op.value]);
-  });
-  $("nowPlaying").setAttribute("aria-label", textoTela("tocandoAgora"));
 })();
 
-let wantPlaying = false;
-let intentionalStop = false;
-let retryCount = 0;
-let retryTimer = null;
-let retryPending = false;
-let watchdogTimer = null;
-let sleepTimeout = null;
 let deferredInstall = null;
-let lastVolume = 1;
-let attemptId = 0;
-let hasPlayedThisAttempt = false;
-let uiState = "idle";
-let totalRetries = 0;
-let progressTimer = null;
-let lastProgressTime = 0;
-let lastProgressAt = 0;
 
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -1167,16 +1355,16 @@ function setText(id, value) {
   if (el && value) el.textContent = value;
 }
 
-if (cfgText(cfg.nome)) document.title = cfgText(cfg.nome).slice(0, 60) + " — Ouça ao vivo";
+if (cfgText(cfg.nome)) document.title = cfgText(cfg.nome, 60) + " — Ouça ao vivo";
 (function setupLogo() {
   const logo = $("radioLogo");
   const link = $("logoLink");
   const raw = cfgText(cfg.logo, 300);
-  // Logo é SÓ arquivo local do pacote, de propósito: logo https
-  // viraria rastreador externo (o servidor dela veria cada
-  // ouvinte) e sumiria offline. Logo https/data:/javascript: ou
-  // caminho inválido cai no padrão logo/logo.png, com aviso no
-  // console (sem reproduzir o endereço).
+ // Logo é SÓ arquivo local do pacote, de propósito: logo https
+ // viraria rastreador externo (o servidor dela veria cada
+ // ouvinte) e sumiria offline. Logo https/data:/javascript: ou
+ // caminho inválido cai no padrão logo/logo.png, com aviso no
+ // console (sem reproduzir o endereço).
   const localOk = raw && !/[:<>\"'`\\]/.test(raw) && !raw.includes("..") && !raw.startsWith("/");
   if (raw && !localOk) console.warn("Logo: só arquivo local do pacote; usando logo/logo.png.");
   logo.src = localOk ? encodeURI(raw).replace(/#/g, "%23")
@@ -1197,689 +1385,356 @@ if (cfgText(cfg.nome)) document.title = cfgText(cfg.nome).slice(0, 60) + " — O
   }
 })();
 
-function streamUrlCrua() {
-  // Sem cfgText: ele apaga tab/bidi/FEFF e o stream aceitaria
-  // host com invisível que editor e demais campos recusam.
-  return typeof cfg.streamUrl === "string"
-    ? cfg.streamUrl.trim().slice(0, 2048) : "";
+// ---------- Player oficial Caster.fm (widget embutido) ----------
+// Código oficial do botão "Get embed code" do Caster.fm: uma
+// div.cstrEmbed + script //cdn.cloud.caster.fm//widgets/embed.js,
+// que injeta o iframe do player. Aqui a div é montada por
+// createElement a partir do config validado (token público,
+// tema e cor) — config plantado não injeta atributo/script.
+// Sem autoplay (o widget exige toque no PLAY) e sem stream
+// direto: no plano free só o player deles pode tocar.
+//
+// VOLUME: no celular estreito o widget oficial
+// esconde o slider de volume (captura do dono na :
+// capa/título/Live/PLAY, sem volume; nas telas largas o
+// volume aparece ao lado do PLAY). Não é corte nosso: a
+// caixa não tinha altura máxima nem overflow sobre o
+// iframe. A correção é dar ao iframe a largura interna do
+// layout completo e escalar o conjunto para caber na tela
+// (transform: scale), sem inventar atributo fora do código
+// oficial. Breakpoint MEDIDO no navegador (2026-12-29,
+// sem PLAY): volume só com largura interna >= 521px
+// (360/480/520 sem volume; 521/540/600 com; cartão
+// empilhado ~271px + margens ~287px; >=700 horizontal
+// ~175px). Nenhum parâmetro oficial força o volume e
+// theme=dark não resolve. CASTER_LARGURA_COMPLETA=540 é
+// a ÚNICA constante: 521 medidos + 19px de margem p/
+// borda/barra de rolagem interna/arredondamento não
+// derrubarem a largura útil p/ <=520. Abaixo dela,
+// escala = largura útil / constante; acima, sem escala.
+// A altura visual é a altura
+// que o embed pedir x escala (a caixa acompanha via
+// ResizeObserver/MutationObserver, sem travar nem cortar).
+// Trade-off declarado: PLAY/volume encolhem na mesma
+// proporção da escala; se ficar pequeno no aparelho, o
+// botão de reserva abre o pop-up oficial completo.
+const CASTER_LARGURA_COMPLETA = 540;
+function casterConfigValida() {
+  const c = (cfg.caster && typeof cfg.caster === "object" &&
+             !Array.isArray(cfg.caster)) ? cfg.caster : {};
+  const token = typeof c.publicToken === "string"
+    ? c.publicToken.trim() : "";
+  const theme = typeof c.theme === "string" ? c.theme.trim() : "";
+  const color = typeof c.color === "string" ? c.color.trim() : "";
+ // Igual ao editor: token UUID canônico, tema light/dark,
+ // cor 6 hex sem #. Fora disso, nenhum widget é montado.
+  if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(token)) return null;
+  if (theme !== "light" && theme !== "dark") return null;
+  if (!/^[0-9a-fA-F]{6}$/.test(color)) return null;
+  return { token: token.toLowerCase(), theme, color: color.toUpperCase() };
 }
-function streamProblem() {
-  if (typeof cfg.streamUrl === "string" &&
-      cfg.streamUrl.trim().length > 2048) {
-    return textoTela("erroStreamInvalido");
+function casterFallbackUrl() {
+  const site = validHttpsUrl(cfg.site);
+  if (site) {
+    try { return new URL(site).origin + "/player"; } catch (_) {}
   }
-  const url = streamUrlCrua();
-  if (!url || url.includes("COLE_AQUI")) {
-    return textoTela("erroStreamSemLink");
-  }
-  if (/[\u0000-\u0020\u007f"'<>`\\]/.test(url)) {
-    return textoTela("erroStreamInvalido");
-  }
-  let parsed;
-  try {
-    parsed = new URL(url);
-  } catch (_) {
-    return textoTela("erroStreamInvalido");
-  }
-  if (parsed.username || parsed.password) {
-    return textoTela("erroStreamSenha");
-  }
-  if (!hostDaUrlValidoEditor(url) || parsed.port === "0" ||
-      isPrivateHost(parsed.hostname)) {
-    return textoTela("erroStreamLocal");
-  }
-  if (parsed.protocol === "http:") {
-    // Em qualquer página (https, http ou file:): a CSP só deixa
-    // mídia https:, então http nunca tocaria — recusa clara já,
-    // sem cair no retry genérico.
-    return textoTela("erroStreamHttp");
-  }
-  if (parsed.protocol !== "https:") {
-    return textoTela("erroStreamProtocolo");
-  }
-  return "";
+  return "https://tecwebradio.ismyradio.com/player";
 }
-
 function setStatus(text, isError) {
+  if (!text) { statusEl.hidden = true; statusEl.textContent = ""; return; }
+  statusEl.hidden = false;
   statusEl.textContent = text;
   statusEl.classList.toggle("error", Boolean(isError));
 }
-
-// Ícones SVG não obedecem à propriedade .hidden (só HTMLElement):
-// é preciso mexer no atributo, senão play não vira pausa na tela.
-function setHidden(el, hide) {
-  if (hide) el.setAttribute("hidden", "");
-  else el.removeAttribute("hidden");
+// Estado do widget p/ o Desligar sozinho desmontar e o
+// "Ligar o player" remontar sem duplicar widget/script.
+// O Caster é cross-origin: não dá p/ pausar por dentro;
+// remover o embed/iframe da página encerra o áudio.
+let casterDiv = null;
+let casterScript = null;
+let casterWidgetOk = false;
+let casterDesmontado = false;
+let casterVigia = null;
+let casterPrazoFallback = null;
+let casterObservandoIframe = null;
+let casterObsResize = null;
+let casterObsMutacao = null;
+function pararVigiaCaster() {
+  if (casterVigia) { clearInterval(casterVigia); casterVigia = null; }
+  if (casterPrazoFallback) {
+    clearTimeout(casterPrazoFallback); casterPrazoFallback = null;
+  }
 }
-
-function setUi(state) {
-  uiState = state;
-  // state: idle | loading | playing | error
-  setHidden(playIcon, state === "playing" || state === "loading");
-  setHidden(pauseIcon, state !== "playing");
-  setHidden(spinner, state !== "loading");
-  playBtn.setAttribute("aria-label", state === "playing" ? "Pausar a rádio" : "Ouvir a rádio");
+function mostrarFallbackCaster() {
+ // Fallback/vigia NUNCA ressuscita widget desmontado pelo
+ // temporizador: só o botão "Ligar o player" remonta.
+  if (casterWidgetOk || casterDesmontado) return;
+  const aviso = $("casterAviso");
+  const fallback = $("casterFallback");
+  aviso.textContent = textoTela("playerOficialAviso");
+  aviso.hidden = false;
+  fallback.hidden = false;
 }
-
-function clearRetry() {
-  if (retryTimer) clearTimeout(retryTimer);
-  retryTimer = null;
-  retryPending = false;
+function conferirWidgetCaster() {
+  if (casterDesmontado || !casterDiv) return false;
+  if (casterDiv.querySelector("iframe")) {
+    casterWidgetOk = true;
+    ajustarEscalaCaster();
+    $("casterAviso").hidden = true;
+    $("casterFallback").hidden = true;
+    return true;
+  }
+  return false;
 }
-
-function clearWatchdog() {
-  if (watchdogTimer) clearTimeout(watchdogTimer);
-  watchdogTimer = null;
-}
-
-// Vigia de progresso: som que trava em silêncio sem disparar evento
-// (currentTime parado) também reconecta, sem ficar "ouvindo" mudo.
-function startProgressWatch() {
-  stopProgressWatch();
-  lastProgressTime = audio.currentTime || 0;
-  lastProgressAt = Date.now();
-  progressTimer = setInterval(() => {
-    if (!wantPlaying || uiState !== "playing") return;
-    const t = audio.currentTime || 0;
-    if (t !== lastProgressTime) {
-      lastProgressTime = t;
-      lastProgressAt = Date.now();
-    } else if (Date.now() - lastProgressAt > 15000) {
-      stopProgressWatch();
-      scheduleRetry(textoTela("statusAudioTravou"));
+function ajustarEscalaCaster() {
+  const box = $("casterWidget");
+  if (!box || !casterDiv || casterDesmontado) return;
+  const div = casterDiv;
+  const util = box.clientWidth;
+  if (!util) return;
+  const iframe = div.querySelector("iframe");
+  if (iframe && iframe !== casterObservandoIframe) {
+    casterObservandoIframe = iframe;
+ // Religar monta iframe novo: observador do antigo sai,
+ // sem acumular um par a cada ciclo desligar/religar.
+    if (casterObsResize) casterObsResize.disconnect();
+    if (casterObsMutacao) casterObsMutacao.disconnect();
+    casterObsResize = null;
+    casterObsMutacao = null;
+    if (typeof ResizeObserver === "function") {
+      casterObsResize = new ResizeObserver(ajustarEscalaCaster);
+      casterObsResize.observe(iframe);
     }
-  }, 5000);
-}
-function stopProgressWatch() {
-  if (progressTimer) clearInterval(progressTimer);
-  progressTimer = null;
-}
-
-let watchdogDeadline = 0;
-function armWatchdog(ms, reinicia) {
-  // Teto ABSOLUTO: waiting/stalled repetidos não empurram o prazo
-  // para sempre. Só tentativa nova/progresso real reinicia.
-  const agora = Date.now();
-  if (reinicia || !watchdogDeadline || watchdogDeadline <= agora) {
-    watchdogDeadline = agora + ms;
-  }
-  clearWatchdog();
-  watchdogTimer = setTimeout(() => {
-    watchdogDeadline = 0;
-    if (wantPlaying) scheduleRetry(textoTela("statusSinalTravou"));
-  }, Math.max(0, watchdogDeadline - agora));
-}
-
-let autoplayBlocked = false;
-let autoplayDismissed = false;
-// Aviso grande NÃO bloqueante (pílula no rodapé): o contêiner tem
-// pointer-events:none e só os botões recebem toque, então
-// compartilhar/instalar/controles/redes/slides seguem clicáveis
-// com o aviso visível. O corpo reserva espaço no rodapé para a
-// pílula não cobrir os botões da tela.
-function showAutoplayOverlay() {
-  if (!autoplayOverlay || autoplayDismissed) return;
-  autoplayOverlay.hidden = false;
-  document.body.classList.add("autoplay-aviso");
-}
-function hideAutoplayOverlay() {
-  if (autoplayOverlay) autoplayOverlay.hidden = true;
-  document.body.classList.remove("autoplay-aviso");
-}
-// Fechar (× ou Esc) ENCERRA a tentativa de autoplay: não inicia
-// agora nem depois por foco/visibilidade/toque neutro. Só o play
-// manual (ou o botão grande antes de fechar) inicia.
-function dismissAutoplayOverlay() {
-  autoplayDismissed = true;
-  autoplayBlocked = false;
-  hideAutoplayOverlay();
-}
-if (autoplayCloseBtn) autoplayCloseBtn.addEventListener("click", dismissAutoplayOverlay);
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && autoplayOverlay && !autoplayOverlay.hidden) {
-    dismissAutoplayOverlay();
-  }
-});
-async function startPlayback(isRetry) {
-  const problem = streamProblem();
-  if (problem) {
-    wantPlaying = false;
-    setUi("error");
-    setStatus(problem, true);
-    return;
-  }
-  wantPlaying = true;
-  intentionalStop = false;
-  retryPending = false;
-  hasPlayedThisAttempt = false;
-  const myAttempt = ++attemptId;
-  setUi("loading");
-  setStatus(textoTela(isRetry ? "statusReconectando" : "statusConectando"));
-  audio.src = streamUrlCrua();
-  armWatchdog(20000, true);
-  try {
-    await audio.play();
-  } catch (err) {
-    if (myAttempt !== attemptId) return;
-    // Autoplay bloqueado pelo navegador (sem toque): não finge,
-    // não entra em loop de reconexão; o primeiro toque inicia.
-    if (err && err.name === "NotAllowedError") {
-      wantPlaying = false;
-      autoplayBlocked = true;
-      clearWatchdog();
-      setUi("idle");
-      setStatus(textoTela("statusParado"));
-      showAutoplayOverlay(); // aviso grande: um toque e toca
-      return;
+    if (typeof MutationObserver === "function") {
+      casterObsMutacao = new MutationObserver(ajustarEscalaCaster);
+      casterObsMutacao.observe(iframe,
+        { attributes: true, attributeFilter: ["style", "height"] });
     }
-    // Rejeição de tentativa antiga não agenda por cima da nova.
-    if (wantPlaying && !intentionalStop) scheduleRetry();
   }
-}
-
-function stopPlayback(message) {
-  wantPlaying = false;
-  intentionalStop = true;
-  attemptId += 1;
-  hasPlayedThisAttempt = false;
-  retryCount = 0;
-  totalRetries = 0;
-  clearRetry();
-  clearWatchdog();
-  stopProgressWatch();
-  if (sleepTimeout) { clearTimeout(sleepTimeout); sleepTimeout = null; sleepTimer.value = "0"; }
-  hideAutoplayOverlay();
-  clearNowPlaying();
-  audio.pause();
-  audio.removeAttribute("src");
-  audio.load();
-  setUi("idle");
-  setStatus(message || textoTela("statusParado"));
-  if ("mediaSession" in navigator) {
-    try { navigator.mediaSession.playbackState = "paused"; } catch (_) {}
-  }
-}
-
-// Exaustão (8 seguidas OU 24 no total deste play): para de
-// verdade e limpa título, MediaSession, desligar sozinho e o
-// elemento de áudio — nada fica "tocando" fantasma nem o
-// temporizador sobrescreve o erro depois.
-function exhaustRetries() {
-  wantPlaying = false;
-  intentionalStop = true;
-  attemptId += 1;
-  hasPlayedThisAttempt = false;
-  clearRetry();
-  clearWatchdog();
-  stopProgressWatch();
-  if (sleepTimeout) { clearTimeout(sleepTimeout); sleepTimeout = null; sleepTimer.value = "0"; }
-  hideAutoplayOverlay();
-  clearNowPlaying();
-  try { audio.pause(); } catch (_) {}
-  audio.removeAttribute("src");
-  try { audio.load(); } catch (_) {}
-  setUi("error");
-  setStatus(textoTela("statusErroConexao"), true);
-  if ("mediaSession" in navigator) {
-    try { navigator.mediaSession.playbackState = "paused"; } catch (_) {}
-  }
-}
-
-function scheduleRetry(reason) {
-  if (!wantPlaying || intentionalStop || retryPending) return;
-  clearWatchdog();
-  // Dois tetos: 8 falhas seguidas (tocou entre elas, zera) E 24
-  // reconexões no total por play real (não zera ao tocar: toca
-  // 2 s e cai, repetindo, também para). Só play manual zera o total.
-  if (retryCount >= 8 || totalRetries >= 24) {
-    exhaustRetries();
+  if (util >= CASTER_LARGURA_COMPLETA) {
+    div.style.width = "";
+    div.style.transform = "";
+    box.style.height = "";
+    box.style.overflow = "";
     return;
   }
-  retryCount += 1;
-  totalRetries += 1;
-  stopProgressWatch();
-  try { audio.pause(); } catch (_) {}
-  const wait = Math.min(2000 * retryCount, 15000);
-  retryPending = true;
-  setUi("loading");
-  setStatus((reason || textoTela("statusNaoConectou")) + " " +
-    textoTela("statusNovaTentativa", { segundos: Math.round(wait / 1000) }));
-  retryTimer = setTimeout(() => startPlayback(true), wait);
-}
-
-let suppressPlayClickUntil = 0;
-let playPressedAt = 0;
-playBtn.addEventListener("pointerdown", () => { playPressedAt = Date.now(); });
-playBtn.addEventListener("click", () => {
-  if (playPressedAt && Date.now() - playPressedAt > 900 && wantPlaying) {
-    playPressedAt = 0; return; // segurou o play: soltar não pausa
+  const escala = util / CASTER_LARGURA_COMPLETA;
+  div.style.width = CASTER_LARGURA_COMPLETA + "px";
+  div.style.transformOrigin = "0 0";
+  div.style.transform = "scale(" + escala + ")";
+  const altura = div.offsetHeight;
+  if (altura > 0) {
+    box.style.height = Math.ceil(altura * escala) + "px";
+ // Só apara o excesso de layout (a caixa não escalada);
+ // o conteúdo visual cabe exato em largura e altura.
+    box.style.overflow = "clip";
   }
-  playPressedAt = 0;
-  // Toque que destravou o autoplay já iniciou no pointerdown;
-  // o click do mesmo toque não pode cancelar (pausar) em seguida.
-  if (Date.now() < suppressPlayClickUntil) { suppressPlayClickUntil = 0; return; }
-  if (wantPlaying) stopPlayback();
-  else { retryCount = 0; totalRetries = 0; autoplayDismissed = false; startPlayback(false); }
-});
-
-audio.addEventListener("playing", () => {
-  // Playing tardio após parar/esgotar (ou durante a espera de
-  // reconexão) não recoloca a tela em "tocando": só vale com
-  // intenção atual de tocar e áudio realmente não pausado.
-  if (!wantPlaying || intentionalStop || retryPending) return;
-  if (audio.paused) {
-    // playing com paused=true (pausa externa/sistema na largada):
-    // não é som tocando e não pode deixar "Conectando…" preso —
-    // vira pausa honesta, toque de novo para ouvir.
-    stopPlayback(textoTela("statusPausado"));
+}
+function montarCaster() {
+  const box = $("casterWidget");
+  const fallback = $("casterFallback");
+  casterDesmontado = false;
+  casterWidgetOk = false;
+  pararVigiaCaster();
+  $("casterDesligado").hidden = true;
+  fallback.href = casterFallbackUrl();
+ // Religar monta SEMPRE embed novo (div + script trocados,
+ // um só de cada no DOM), igual à primeira montagem:
+ // recolocar o div já renderizado recarregava o iframe sem
+ // vigia/prazo — religar offline ou com o Caster falhando
+ // deixava player morto sem aviso nem reserva. Com embed
+ // novo, "ok" só vem de iframe criado DEPOIS de remontar
+ // (conferirWidgetCaster), a vigia/prazo de 8s rearmam a
+ // cada montagem e offline mostra o fallback na hora.
+  if (casterDiv && casterDiv.parentNode) casterDiv.remove();
+  casterDiv = null;
+  casterObservandoIframe = null;
+  const conf = casterConfigValida();
+  if (!conf) {
+    if (casterScript && casterScript.parentNode) casterScript.remove();
+    casterScript = null;
+    mostrarFallbackCaster();
     return;
   }
-  hasPlayedThisAttempt = true;
-  retryCount = 0;
-  clearRetry();
-  clearWatchdog();
-  watchdogDeadline = 0;
-  autoplayBlocked = false;
-  autoplayDismissed = false;
-  hideAutoplayOverlay();
-  setUi("playing");
-  setStatus(textoTela("statusTocando"));
-  startProgressWatch();
-  setupMediaSession();
-  nowNextAt = 0; // título atualiza já ao tocar, sem esperar recuo
-  updateNowPlaying();
-});
-audio.addEventListener("waiting", () => {
-  if (wantPlaying) {
-    setUi("loading");
-    setStatus(textoTela("statusCarregando"));
-    armWatchdog(20000);
-  }
-});
-audio.addEventListener("stalled", () => {
-  if (wantPlaying) {
-    setUi("loading"); // spinner também no stalled, não só waiting
-    setStatus(textoTela("statusSinalInstavel"));
-    armWatchdog(15000);
-  }
-});
-audio.addEventListener("error", () => {
-  if (wantPlaying && !intentionalStop) scheduleRetry();
-});
-audio.addEventListener("ended", () => {
-  if (wantPlaying && !intentionalStop) scheduleRetry(textoTela("statusTransmissaoEncerrou"));
-});
-audio.addEventListener("pause", () => {
-  // Pause externo (sistema/fone) após tocar é pausa, não queda:
-  // não reconecta lutando com o ouvinte. Queda de verdade vem por
-  // error/ended/stalled/vigia. Pause antes de tocar é ignorado.
-  if (wantPlaying && !intentionalStop && !retryPending && hasPlayedThisAttempt) {
-    stopPlayback(textoTela("statusPausado"));
-  }
-});
-
-// ---------- Volume e mudo ----------
-function syncMuteUi() {
-  const muted = audio.muted || audio.volume === 0;
-  setHidden(soundIcon, muted);
-  setHidden(muteIcon, !muted);
-  muteBtn.setAttribute("aria-pressed", String(muted));
-  muteBtn.setAttribute("aria-label", muted ? "Ativar o som" : "Silenciar");
+  const div = document.createElement("div");
+  div.className = "cstrEmbed";
+  div.setAttribute("data-type", "newStreamPlayer");
+  div.setAttribute("data-publicToken", conf.token);
+  div.setAttribute("data-theme", conf.theme);
+  div.setAttribute("data-color", conf.color);
+  div.setAttribute("data-channelId", "");
+  div.setAttribute("data-rendered", "false");
+ // Backlinks exigidos pelo código oficial do widget.
+  ["Shoutcast Hosting", "Stream Hosting", "Radio Server Hosting"]
+    .forEach((rotulo) => {
+      const a = document.createElement("a");
+      a.href = "https://www.caster.fm";
+      a.textContent = rotulo;
+      div.appendChild(a);
+      div.appendChild(document.createTextNode(" "));
+    });
+  casterDiv = div;
+  box.appendChild(div);
+  ajustarEscalaCaster();
+  if (navigator.onLine === false) mostrarFallbackCaster();
+  if (casterScript && casterScript.parentNode) casterScript.remove();
+  const script = document.createElement("script");
+  script.src = "https://cdn.cloud.caster.fm/widgets/embed.js";
+  script.async = true;
+ // Erro de script de montagem antiga (já trocado) não mostra
+ // fallback por cima da montagem nova.
+  script.addEventListener("error", () => {
+    if (casterScript === script) mostrarFallbackCaster();
+  });
+  casterScript = script;
+  document.body.appendChild(script);
+ // embed.js injeta o iframe e ajusta a altura via postMessage.
+ // Se em 8s nenhum iframe apareceu (rede/adblock/CSP), o
+ // ouvinte ganha aviso + botão p/ o pop-up oficial — nunca
+ // tela morta. Se o iframe chegar depois, o fallback some.
+ // A vigia NÃO desliga de vez: iframe que chega depois dos
+ // 8s (rede lenta) esconde aviso+fallback em vez de duplicar
+ // player e botão na tela. Desmontar para a vigia; religar
+ // rearma vigia e prazo do zero (pararVigiaCaster acima).
+  casterVigia = setInterval(() => {
+    if (conferirWidgetCaster()) pararVigiaCaster();
+  }, 500);
+  casterPrazoFallback = setTimeout(() => {
+    if (!conferirWidgetCaster()) mostrarFallbackCaster();
+  }, 8000);
 }
-
-volume.addEventListener("input", () => {
-  audio.volume = Number(volume.value);
-  if (audio.volume > 0) {
-    lastVolume = audio.volume;
-    audio.muted = false;
-  }
-  syncMuteUi();
-});
-// Volume ao abrir: config volumeInicial (0 a 100); inválido = 80.
-(function applyInitialVolume() {
-  const rawVolume = cfg.volumeInicial;
-  let v = (typeof rawVolume === "number" || typeof rawVolume === "string")
-    ? Number(rawVolume) : NaN;
-  if (typeof rawVolume === "string" && rawVolume.trim() === "") v = NaN;
-  if (!Number.isFinite(v)) v = 80;
-  v = Math.min(100, Math.max(0, v)) / 100;
-  audio.volume = v;
-  volume.value = String(v);
-  lastVolume = v || 0.8;
+function desmontarCaster() {
+  casterDesmontado = true;
+  casterWidgetOk = false;
+  pararVigiaCaster();
+  if (casterObsResize) casterObsResize.disconnect();
+  if (casterObsMutacao) casterObsMutacao.disconnect();
+  casterObsResize = null;
+  casterObsMutacao = null;
+  casterObservandoIframe = null;
+  const box = $("casterWidget");
+  if (casterDiv && casterDiv.parentNode) casterDiv.remove();
+  box.style.height = "";
+  box.style.overflow = "";
+  $("casterAviso").hidden = true;
+  $("casterFallback").hidden = true;
+  $("casterDesligadoAviso").textContent = textoTela("statusDesligado");
+  $("casterDesligado").hidden = false;
+}
+(function setupCaster() {
+  $("casterFallback").href = casterFallbackUrl();
+  window.addEventListener("resize", ajustarEscalaCaster);
+  window.addEventListener("orientationchange", ajustarEscalaCaster);
+  window.addEventListener("offline", () => {
+    if (!conferirWidgetCaster()) mostrarFallbackCaster();
+  });
+  window.addEventListener("online", () => {
+ // Voltou a internet sem widget vivo (abriu/religou
+ // offline ou o script falhou): tenta montar de novo,
+ // sem recarregar a página. Desmontado pelo temporizador
+ // NUNCA ressuscita sozinho: só o "Ligar o player".
+    if (casterDesmontado || conferirWidgetCaster()) return;
+    montarCaster();
+  });
+  montarCaster();
 })();
 
-muteBtn.addEventListener("click", () => {
-  if (audio.muted || audio.volume === 0) {
-    audio.muted = false;
-    audio.volume = lastVolume || 0.8;
-    volume.value = String(audio.volume);
-  } else {
-    lastVolume = audio.volume;
-    audio.muted = true;
-  }
-  syncMuteUi();
-});
-syncMuteUi();
-
-// No iPhone/iPad o Safari ignora o volume da página: esconde o
-// controle deslizante e mantém só o botão de mudo.
-if (isIos) {
-  volume.hidden = true;
-  const label = volumeRow.querySelector("label");
-  if (label) label.hidden = true;
-}
-
-// ---------- Desligar sozinho ----------
-sleepTimer.addEventListener("change", () => {
-  if (sleepTimeout) clearTimeout(sleepTimeout);
-  sleepTimeout = null;
-  const minutes = Number(sleepTimer.value);
-  if (minutes && !wantPlaying) {
-    sleepTimer.value = "0";
-    setStatus(textoTela("statusParado"));
-    return; // desligar sozinho só arma com a rádio tocando
-  }
-  if (!minutes) {
-    if (uiState !== "loading") {
-      setStatus(textoTela(wantPlaying ? "statusTocando" : "statusParado"));
-    }
-    return;
-  }
-  sleepTimeout = setTimeout(() => {
-    sleepTimer.value = "0";
-    stopPlayback(textoTela("statusDesligado"));
-  }, minutes * 60 * 1000);
-  if (uiState !== "loading") setStatus(textoTela("statusVaiDesligar", { minutos: minutes }));
-});
-
-function setupMediaSession() {
-  if (!("mediaSession" in navigator)) return;
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: nowTitle.textContent || cfgText(cfg.nome) || "Rádio ao vivo",
-      artist: cfgText(cfg.nome) || "Rádio ao vivo",
-      album: cfgText(cfg.cidade),
-      artwork: [
-        { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }
-      ]
-    });
-    navigator.mediaSession.playbackState = "playing";
-  } catch (_) {}
-  [["play", () => {
-      if (wantPlaying) return; // já tocando/conectando: não reinicia
-      retryCount = 0; totalRetries = 0; autoplayDismissed = false;
-      startPlayback(false);
-    }],
-   ["pause", () => stopPlayback()],
-   ["stop", () => stopPlayback()]].forEach(([action, handler]) => {
-    try { navigator.mediaSession.setActionHandler(action, handler); } catch (_) {}
+// ---------- Desligar sozinho (temporizador) ----------
+// Com player próprio só armaria tocando; aqui o estado
+// do widget Caster é desconhecido (cross-origin), então
+// arma/troca/cancela a qualquer hora e, ao vencer,
+// desmonta o widget — tocando ou não, o som para. Trocar
+// rearme limpo (um timer só); religar manual limpa tudo.
+(function setupDesligar() {
+  const select = $("sleepTimer");
+  const contagem = $("sleepStatus");
+  if (!select || !contagem) return;
+  const opcoes = { "0": "desligarNao", "15": "desligar15",
+                   "30": "desligar30", "60": "desligar60",
+                   "agora": "desligarAgora" };
+  Array.from(select.options).forEach((op) => {
+    if (opcoes[op.value]) op.textContent = textoTela(opcoes[op.value]);
   });
-}
+  select.setAttribute("aria-label", textoTela("desligarRotulo"));
+  let prazo = null;
+  let contagemTimer = null;
+  let avisoTimer = null;
+  let vencimento = 0;
+  function limparTimers() {
+    if (prazo) { clearTimeout(prazo); prazo = null; }
+    if (contagemTimer) { clearInterval(contagemTimer); contagemTimer = null; }
+    if (avisoTimer) { clearTimeout(avisoTimer); avisoTimer = null; }
+    vencimento = 0;
+  }
+  function mostrarContagem() {
+    const resta = Math.max(0, vencimento - Date.now());
+    const seg = Math.ceil(resta / 1000);
+    const mm = String(Math.floor(seg / 60)).padStart(2, "0");
+    const ss = String(seg % 60).padStart(2, "0");
+    contagem.textContent = textoTela("desligarContagem",
+      { tempo: mm + ":" + ss });
+    contagem.hidden = false;
+  }
+  function vencer() {
+    limparTimers();
+    select.value = "0";
+    contagem.hidden = true;
+    contagem.textContent = "";
+    setStatus("");
+    desmontarCaster();
+  }
+  function cancelar(avisar) {
+    const estavaArmado = Boolean(prazo);
+    limparTimers();
+    contagem.hidden = true;
+    contagem.textContent = "";
+    if (avisar && estavaArmado) {
+      setStatus(textoTela("desligarCancelado"));
+    }
+  }
+  select.addEventListener("change", () => {
+    const valor = select.value;
+    if (valor === "agora") { vencer(); return; }
+    const minutos = Number(valor);
+    if (![15, 30, 60].includes(minutos)) {
+      select.value = "0";
+      cancelar(true);
+      return;
+    }
+    limparTimers();
+    vencimento = Date.now() + minutos * 60 * 1000;
+    prazo = setTimeout(vencer, minutos * 60 * 1000);
+    contagemTimer = setInterval(mostrarContagem, 1000);
+    mostrarContagem();
+    const aviso = textoTela("statusVaiDesligar", { minutos });
+    setStatus(aviso);
+ // Aviso transitório: a contagem fica; o status libera
+ // a altura depois de 5s (se ninguém trocou o texto).
+ // Rearmar limpa o timer do aviso anterior (limparTimers):
+ // rearmar os MESMOS minutos não apaga o aviso novo cedo
+ // pelo prazo do aviso velho, de texto idêntico.
+    avisoTimer = setTimeout(() => {
+      avisoTimer = null;
+      if (statusEl.textContent === aviso) setStatus("");
+    }, 5000);
+  });
+ // Aba em segundo plano: o navegador pode atrasar timers;
+ // ao voltar, prazo vencido desliga na hora (sem esperar
+ // o timer atrasado) e a contagem se acerta pelo relógio.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !prazo) return;
+    if (Date.now() >= vencimento) vencer();
+    else mostrarContagem();
+  });
+  $("casterLigarBtn").addEventListener("click", () => {
+    cancelar(false);
+    select.value = "0";
+    setStatus("");
+    montarCaster();
+  });
+})();
 
-// ---------- Tocando agora (sem inventar música) ----------
-// Regra do mount confirmado (alto da auditoria 2026-12-27): título
-// só aparece se der para confirmar que é DESTA rádio.
-//  - musicaAtualUrl explícita no config: o dono apontou o
-//    endereço, é a confirmação — aceita texto puro, JSON de topo,
-//    Icecast e 7.html desse endereço.
-//  - Derivado do stream, Icecast status-json.xsl: só fonte cujo
-//    listenurl tem o caminho EXATO do mount do stream. Exceção
-//    estreita e documentada: fonte ÚNICA no servidor, sem
-//    listenurl (ou listenurl na raiz "/"), vinda da MESMA origem
-//    do stream — é o formato de proxy tipo Caster.fm (stream em
-//    caminho próprio, status na raiz sem mount) E só depois do
-//    evento playing confirmado; recusar mataria
-//    o título já provado da Ipueira. Com 2+ fontes, ou listenurl
-//    de outro mount, sem título: nunca mostrar outra estação.
-//  - Derivado 7.html (Shoutcast): só se o próprio stream indicar
-//    Shoutcast — parâmetro sid=, caminho raiz ou "/;..." — senão
-//    o 7.html da raiz pode ser de outra estação do servidor.
-//  - JSON de topo e texto puro derivados: nunca (sem mount).
-// Redirect do endpoint de título para outra origem (ou http/
-// rede local) é recusado pela URL final da resposta: derivado
-// só aceita a origem do stream; explícito, só a origem do
-// endereço configurado pelo dono.
-// A caixa só aparece com título de verdade; título velho some na
-// 2ª falha seguida ou ao parar. Busca só com a rádio tocando/
-// conectando (parado não expõe o IP do ouvinte ao servidor de
-// título nem mostra "tocando agora" de quem não está ouvindo).
-let nowFailures = 0; // falhas seguidas p/ o título velho sumir (2ª)
-let nowBackoff = 0;  // recuo entre tentativas: NÃO zera ao limpar
-                     // o título; só um título válido zera.
-let nowSeq = 0;
-let nowNextAt = 0;
-let nowUrlWarned = false;
-function clearNowPlaying() {
-  nowSeq += 1;
-  nowFailures = 0; // nowBackoff fica: falha permanente recua de verdade
-  nowTitle.textContent = "";
-  $("nowPlaying").hidden = true;
-  if ("mediaSession" in navigator && navigator.mediaSession.metadata) {
-    try { navigator.mediaSession.metadata = new MediaMetadata({
-      title: cfgText(cfg.nome) || "Rádio ao vivo",
-      artist: cfgText(cfg.nome) || "Rádio ao vivo",
-      album: cfgText(cfg.cidade),
-      // Limpar o título não perde a arte da tela bloqueada.
-      artwork: [
-        { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }
-      ] }); } catch (_) {}
-  }
-}
-function streamUrlParsed() {
-  const url = streamUrlCrua();
-  if (!hostDaUrlValidoEditor(url)) return null;
-  try {
-    const parsed = new URL(url);
-    return isPrivateHost(parsed.hostname) ? null : parsed;
-  } catch (_) { return null; }
-}
-function sidValido(parsed) {
-  const sid = parsed ? parsed.searchParams.get("sid") : null;
-  return sid !== null && /^[1-9]\d{0,9}$/.test(sid) ? sid : "";
-}
-function shoutcastIndicado(parsed) {
-  if (!parsed) return false;
-  // sid presente mas inválido (0, vazio, negativo, texto): NÃO
-  // indica Shoutcast nem cai para a raiz — em servidor com várias
-  // estações, 7.html sem sid certo pode ser de outra rádio.
-  if (parsed.searchParams.has("sid")) return Boolean(sidValido(parsed));
-  const path = parsed.pathname || "/";
-  return path === "/" || path.startsWith("/;");
-}
-function nowPlayingCandidates() {
-  const bruto = typeof cfg.musicaAtualUrl === "string" ? cfg.musicaAtualUrl.trim() : "";
-  const configured = validHttpsUrl(cfg.musicaAtualUrl);
-  if (configured) return [{ url: configured, explicit: true, shout: true,
-      origin: new URL(configured).origin }];
-  if (bruto && !nowUrlWarned) {
-    // Inválida não cai em silêncio: avisa (sem reproduzir o
-    // endereço) e só então tenta o derivado com mount confirmado.
-    nowUrlWarned = true;
-    console.warn("Tocando agora: musicaAtualUrl inválida (precisa ser https público); tentando o endereço derivado do stream.");
-  }
-  const stream = validHttpsUrl(cfg.streamUrl);
-  if (!stream) return [];
-  try {
-    const parsed = new URL(stream);
-    const ice = { url: parsed.origin + "/status-json.xsl", explicit: false, shout: false,
-        origin: parsed.origin };
-    if (shoutcastIndicado(parsed)) {
-      // Shoutcast v2: 7.html do sid certo PRIMEIRO — fonte única
-      // do status-json pode ser outra estação do servidor e não
-      // pode vencer o título confirmado pelo sid. v1/raiz: idem.
-      const sid = sidValido(parsed);
-      return [{
-        url: parsed.origin + "/7.html" + (sid ? "?sid=" + encodeURIComponent(sid) : ""),
-        explicit: false, shout: true, origin: parsed.origin
-      }, ice];
-    }
-    return [ice];
-  } catch (_) {
-    return [];
-  }
-}
-// Entidade literal do servidor ("&amp;") vira o caractere, como
-// texto (textContent depois, nunca HTML).
-function decodeEntities(text) {
-  return String(text)
-    .replace(/&#x([0-9a-f]{1,6});/gi, (_, h) => {
-      const n = parseInt(h, 16);
-      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
-    })
-    .replace(/&#(\d{1,7});/g, (_, d) => {
-      const n = Number(d);
-      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
-    })
-    .replace(/&quot;/gi, '"').replace(/&apos;/gi, "'")
-    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&");
-}
-// Título pode vir número (JSON title:123, icestats title número):
-// número finito é título válido e aparece como texto. Booleano,
-// objeto e afins continuam sem título.
-function titleValue(value) {
-  if (typeof value === "string") return decodeEntities(value).trim();
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return "";
-}
-function caminhoDe(url, base) {
-  try {
-    // Decodifica por segmento: %2F dentro do mount NÃO vira "/"
-    // (senão /live%2Foutra colidiria com /live/outra).
-    const bruto = new URL(String(url || ""), base).pathname;
-    return bruto.split("/").map((seg) => {
-      try { return decodeURIComponent(seg).replace(/\//g, "%2F"); }
-      catch (_) { return seg; }
-    }).join("/").replace(/\/+$/, "") || "/";
-  } catch (_) { return ""; }
-}
-function titleFromNowPlayingText(text, cand) {
-  const explicit = Boolean(cand && cand.explicit);
-  const clean = String(text || "").trim();
-  if (!clean) return "";
-  try {
-    const data = JSON.parse(clean);
-    if (!data || typeof data !== "object") return "";
-    const source = data.icestats && data.icestats.source;
-    if (source) {
-      const listaFontes = Array.isArray(source) ? source : [source];
-      const mounts = listaFontes
-        .filter((m) => m && typeof m === "object");
-      const stream = streamUrlParsed();
-      const mount = stream ? caminhoDe(stream.href, stream.origin) : "";
-      const base = stream ? stream.origin : undefined;
-      // listenurl com credencial embutida (user:senha@) nunca
-      // confirma fonte: nem no mount exato, nem no explícito, nem
-      // na exceção da fonte única.
-      const comCredencial = (listen) => {
-        if (!listen) return false;
-        try {
-          const u = new URL(String(listen), base);
-          return Boolean(u.username || u.password);
-        } catch (_) { return false; }
-      };
-      const comTitulo = mounts.filter((m) =>
-        titleValue(m.title) && !comCredencial(m.listenurl));
-      // Mount EXATO (caminho inteiro): /outra/live não casa /live.
-      const mesmaOrigem = (listen) => {
-        try { return new URL(String(listen), base).origin === base; }
-        catch (_) { return false; }
-      };
-      const exata = comTitulo.find((m) =>
-        m.listenurl && mount &&
-        (explicit || mesmaOrigem(m.listenurl)) &&
-        caminhoDe(m.listenurl, base) === mount);
-      if (exata) return titleValue(exata.title);
-      // Explícito coerente com texto/JSON do dono: endereço
-      // apontado por ele com UMA fonte Icecast é a confirmação,
-      // mesmo se listenurl for raiz/outro caminho/origem. Com
-      // várias fontes e nenhum mount exato, continua recusando.
-      if (explicit && listaFontes.length === 1 &&
-          comTitulo.length === 1) {
-        return titleValue(comTitulo[0].title);
-      }
-      // Exceção estreita (ver cabeçalho): fonte única, sem
-      // listenurl ou listenurl na raiz, da origem do stream (o
-      // derivado já é da mesma origem; no explícito, o dono
-      // apontou o endereço). 2+ fontes ou outro mount: recusa.
-      // Fonte única sem mount só DEPOIS do playing confirmado
-      // (conectando/waiting/retry não basta: título de outra
-      // estação não aparece com a rádio ainda muda). Explícito
-      // do dono dispensa. Contagem é da lista bruta: [null, fonte]
-      // não vira "fonte única".
-      if (listaFontes.length === 1 && comTitulo.length === 1 &&
-          (explicit || uiState === "playing")) {
-        const listen = comTitulo[0].listenurl;
-        if (!listen || (mesmaOrigem(listen) &&
-            caminhoDe(listen, base) === "/")) {
-          // Se o servidor declara o nome da estação e ele não
-          // casa com o nome desta rádio, é outra estação: recusa.
-          const norm = (t) => t.toLowerCase().normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-          const meuNome = norm(cfgText(cfg.nome));
-          // Nome genérico do servidor ("Radio", "Icecast2",
-          // "Default Mountpoint", "Unspecified", "No Name",
-          // "Web Radio", "Live"...) não identifica outra
-          // estação e não esconde título válido da fonte única
-          // já confirmada pela origem/mount/playing. Nome com
-          // palavra distintiva divergente continua recusando.
-          // server_name genérico não esconde server_description
-          // distintiva de outra estação; e campos trocados no
-          // servidor (nome na description, slogan no name) não
-          // escondem título válido: os dois campos são lidos,
-          // casa com o nome desta rádio em qualquer um aceita,
-          // distintivo divergente sem casa nenhuma recusa.
-          const genericas = new Set(["radio", "webradio", "web", "fm", "am",
-            "icecast", "icecast2", "shoutcast", "stream", "streaming",
-            "live", "online", "station", "default", "mountpoint",
-            "mount", "server", "source", "unspecified", "unknown",
-            "unnamed", "no", "name", "sem", "nome",
-            "my", "the", "a", "o", "ao", "vivo", "audio", "music", "musica"]);
-          const generico = (nomeNorm) => Boolean(nomeNorm) &&
-            nomeNorm.split(" ").every((palavra) =>
-              genericas.has(palavra) || /^\d+$/.test(palavra));
-          const camposNome = [comTitulo[0].server_name,
-            comTitulo[0].server_description]
-            .map((v) => norm(titleValue(v))).filter(Boolean);
-          const casaComigo = (n) => Boolean(meuNome) &&
-            (n.includes(meuNome) || meuNome.includes(n));
-          if (!explicit && meuNome &&
-              camposNome.some((n) => !generico(n) && !casaComigo(n)) &&
-              !camposNome.some(casaComigo)) return "";
-          return titleValue(comTitulo[0].title);
-        }
-      }
-      return "";
-    }
-    // JSON de topo (title/songtitle/...): só do endereço explícito
-    // do dono; derivado não confirma mount nenhum.
-    if (!explicit) return "";
-    for (const key of ["title", "titulo", "musica", "song", "songtitle", "current_song"]) {
-      const v = titleValue(data[key]);
-      if (v) return v;
-    }
-    return "";
-  } catch (_) {
-    // Shoutcast 7.html: "ouvintes,...,título" — o DNAS real vem
-    // embrulhado em <HTML><body>...</body></HTML>; procura o padrão.
-    // Só vale explícito ou com Shoutcast indicado pelo stream.
-    if (cand && cand.shout) {
-      const shout = clean.match(/(?:^|>)(\d{1,7}),(\d),(\d{1,7}),(\d{1,7}),(\d{1,7}),(\d{1,4}),([^<]*)/);
-      if (shout) {
-        if (shout[2] !== "1") return ""; // streamstatus=0: fonte desligada
-        const t = decodeEntities(shout[7]).trim();
-        return /^unknown$/i.test(t) ? "" : t;
-      }
-    }
-    // Texto puro só vale do endereço configurado pelo dono; nos
-    // derivados, texto de erro do servidor não vira "música".
-    if (!explicit || clean.length > 200 || clean.includes("<")) return "";
-    if (/^(unknown|error|not found|unauthorized|forbidden|404)\b/i.test(clean)) return "";
-    return decodeEntities(clean);
-  }
-}
+// Busca de texto com teto e prazo (temperatura).
 async function fetchTextCapped(url, maxBytes, rotulo, origemEsperada) {
   const controller = "AbortController" in window ? new AbortController() : null;
   const abortTimer = controller ? setTimeout(() => controller.abort(), 8000) : null;
@@ -1887,17 +1742,10 @@ async function fetchTextCapped(url, maxBytes, rotulo, origemEsperada) {
     const res = await fetch(url, {
       cache: "no-store",
       signal: controller ? controller.signal : undefined
-      // Sem referrerPolicy aqui de propósito: endpoint de título
-      // tipo Caster.fm pode exigir Referer; vale a política da
-      // página (strict-origin: só a origem, sem caminho/query).
     });
     if (origemEsperada) {
-      // Redirect do endpoint de título NÃO muda a confirmação:
-      // a URL final precisa ficar na MESMA origem esperada
-      // (derivado = origem do stream; explícito = origem do
-      // endereço que o dono configurou), sempre https público.
-      // Redirect p/ outra origem, http ou rede local: recusa
-      // sem ler o corpo (título de outra estação não entra).
+ // Redirect NÃO muda a origem esperada: a URL final
+ // precisa ficar na MESMA origem, sempre https público.
       let finalOk = false;
       try {
         const final = new URL(res.url || "");
@@ -1907,14 +1755,13 @@ async function fetchTextCapped(url, maxBytes, rotulo, origemEsperada) {
       } catch (_) { finalOk = false; }
       if (!finalOk) {
         console.warn((rotulo || "Pedido") +
-          ": endereço final fora da origem esperada; título recusado.");
+          ": endereço final fora da origem esperada; resposta recusada.");
         try { if (res.body) await res.body.cancel(); } catch (_) {}
         return null;
       }
     }
     if (!res.ok) {
-      // Erro HTTP não é silencioso: avisa o status (nunca a URL,
-      // que pode carregar token) e conta para o recuo de quem chamou.
+ // Erro HTTP não é silencioso: avisa o status (nunca a URL).
       console.warn((rotulo || "Pedido") + ": servidor respondeu HTTP " + res.status + ".");
       return null;
     }
@@ -1938,50 +1785,253 @@ async function fetchTextCapped(url, maxBytes, rotulo, origemEsperada) {
     if (abortTimer) clearTimeout(abortTimer);
   }
 }
-// Recuo progressivo em falha permanente (404/CORS/HTTP): 20s,
-// 20s, 40s, 60s, 2min, 3min, 4min e teto de ~5min entre
-// tentativas, só enquanto a rádio está tocando/conectando.
-function nowDelayMs() {
-  const tabela = [20, 20, 40, 60, 120, 180, 240, 300];
-  return tabela[Math.min(nowBackoff, tabela.length - 1)] * 1000;
+
+// ---------- Clima segue o NOME da cidade ----------
+// A Cidade preenchida manda na temperatura: o nome é
+// geocodificado no Open-Meteo (gratuito, sem chave) e a
+// temperatura é consultada nas coordenadas ACHADAS.
+// Formato documentado da API de geocodificação:
+// GET https://geocoding-api.open-meteo.com/v1/search?
+// name=<cidade>&count=20&language=pt&format=json devolve
+// {results:[{name,latitude,longitude,country_code,
+// admin1,population,...}]}; sem resultado, o campo
+// results vem AUSENTE. admin1 é o nome do estado.
+// Escolha fail-closed: só resultado brasileiro
+// (country_code "BR" exigido sempre, com ou sem UF) com
+// o MESMO nome (sem acento/caixa); com UF escrita
+// ("Nome - UF", "Nome/UF", "Nome, UF" ou "Nome-UF"), só
+// o do estado da UF — homônima de outro estado nunca
+// entra. Entre as homônimas que casam, manda primeiro
+// o feature_code (sede administrativa PPLA2/PPLA/PPLC
+// > povoado PPL > outros > ausente/inválido) e só
+// dentro do nível mais alto a população: sede única
+// vence povoados mesmo sem população deles; empate
+// real entre sedes principais (população ausente ou
+// empatada no nível mais alto) é ambíguo e não entra
+// (ver escolherResultadoGeo).
+// Nada casando = sem coordenadas da cidade (reserva do
+// config ou temperatura escondida), nunca outra cidade
+// rotulada com este nome. O rótulo é a cidade como o
+// dono escreveu.
+const UF_ESTADO = {
+  AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas",
+  BA: "Bahia", CE: "Ceará", DF: "Distrito Federal",
+  ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão",
+  MT: "Mato Grosso", MS: "Mato Grosso do Sul",
+  MG: "Minas Gerais", PA: "Pará", PB: "Paraíba",
+  PR: "Paraná", PE: "Pernambuco", PI: "Piauí",
+  RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
+  RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima",
+  SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe",
+  TO: "Tocantins"
+};
+const CIDADE_MAX = 60; // igual ao editor (validar)
+function normalizarNomeCidade(valor) {
+  return valor.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[’‘`]/g, "'")
+    .replace(/[-.]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
-async function updateNowPlaying() {
-  if (!wantPlaying) return; // parado: não busca (ver cabeçalho)
-  const mySeq = ++nowSeq;
-  nowNextAt = Date.now() + 20000; // provisório: não sobrepõe busca
-  for (const cand of nowPlayingCandidates()) {
-    try {
-      const text = await fetchTextCapped(cand.url, 65536, "Tocando agora", cand.origin);
-      if (text === null) continue;
-      if (mySeq !== nowSeq) return; // resposta velha / após stop
-      const title = cfgText(titleFromNowPlayingText(text, cand), 140);
-      if (title && !/^(unknown|404( not found)?|not found|error|unauthorized|forbidden)$/i.test(title)) {
-        nowFailures = 0;
-        nowBackoff = 0; // só título válido zera o recuo
-        nowNextAt = Date.now() + nowDelayMs();
-        nowTitle.textContent = title;
-        $("nowPlaying").hidden = false;
-        if (wantPlaying) setupMediaSession();
-        return;
-      }
-    } catch (_) {
-      // Rede/CORS: avisa sem URL/token e conta para o recuo.
-      console.warn("Tocando agora: falha de rede ao buscar o título.");
-    }
+// Cidade válida p/ o clima, ou null (vazia/inválida:
+// sem busca e sem rótulo). Igual ao editor: teto de 60,
+// controle/bidi barrados, só letras (acento vale),
+// espaços, hífen, apóstrofo e ponto no nome; UF válida
+// no fim separada por -, / ou, (com ou sem espaços).
+// Sufixo de 2 letras que não é UF é parte do nome
+// (ex.: "Xangri-lá"). Nome com menos de 2 letras ou
+// começando/terminando em pontuação não vale.
+function analisarCidade(bruto) {
+  if (typeof bruto !== "string") return null;
+  const rotulo = bruto.trim();
+  if (!rotulo || [...rotulo].length > CIDADE_MAX ||
+      TEXTO_PROIBIDO.test(rotulo)) return null;
+  let nome = rotulo;
+  let uf = null;
+  const m = rotulo.match(/^(.+?)\s*[-/,]\s*([A-Za-z]{2})$/);
+  if (m && UF_ESTADO[m[2].toUpperCase()]) {
+    nome = m[1].trim();
+    uf = m[2].toUpperCase();
   }
-  if (mySeq !== nowSeq) return;
-  nowFailures += 1;
-  nowBackoff += 1;
-  nowNextAt = Date.now() + nowDelayMs();
-  if (nowFailures >= 2) clearNowPlaying(); // título velho some; recuo fica
+  if (!/^[\p{L}\p{M} .'\u2019-]+$/u.test(nome)) return null;
+  if ((nome.match(/\p{L}/gu) || []).length < 2) return null;
+  if (!/^\p{L}/u.test(nome) || !/\p{L}$/u.test(nome)) return null;
+  return { rotulo, nome, uf,
+           chave: normalizarNomeCidade(nome) + "|" + (uf || "") };
 }
-if (nowPlayingCandidates().length) {
-  // Confere a cada 5s se já é hora: o recuo (nowNextAt) manda.
-  // Tocando 20s, falha permanente recua até ~5min. Parado, nada.
-  setInterval(() => {
-    if (document.hidden || !wantPlaying) return;
-    if (Date.now() >= nowNextAt) updateNowPlaying();
-  }, 5000);
+function coordsValidas(lat, lon) {
+ // Só número de verdade: null/true/texto não vira 0,0
+ // nem 1,1 rotulado com a cidade. 0,0 é recusado (é o
+ // "sem reserva" do config).
+  return typeof lat === "number" && typeof lon === "number" &&
+    Number.isFinite(lat) && Number.isFinite(lon) &&
+    Math.abs(lat) <= 90 && Math.abs(lon) <= 180 &&
+    !(lat === 0 && lon === 0);
+}
+// Cache das coordenadas achadas, por cidade normalizada,
+// por 24 h (memória + localStorage quando houver).
+// Trocar a cidade troca a chave: cache velho de outra
+// cidade nunca é usado. Ao reler, tudo é revalidado
+// (coordenadas na faixa, UF e nome casando, prazo) —
+// registro vencido/malformado é ignorado e a busca
+// refaz. RESIDUAL DECLARADO: quem tem acesso ao
+// aparelho/navegador pode FORJAR um registro bem
+// formado (nome/UF casando, prazo válido) com
+// coordenadas de outro lugar, e a temperatura desse
+// lugar aparece rotulada com a cidade por até 24 h —
+// no cliente não há como assinar o cache. É acesso
+// local ao próprio aparelho; apagar os dados do site
+// limpa. Declarado no MANUAL, não escondido.
+const GEO_CACHE_PREFIXO = "clima-cidade-v2:";
+const GEO_CACHE_PRAZO = 24 * 60 * 60 * 1000;
+const _geoCacheMem = new Map();
+function _registroGeoValido(dados, cidade) {
+  const agora = Date.now();
+  if (!dados || typeof dados !== "object" ||
+      Array.isArray(dados) ||
+      !coordsValidas(dados.lat, dados.lon) ||
+      typeof dados.ts !== "number" ||
+      !Number.isFinite(dados.ts) ||
+      dados.ts > agora || agora - dados.ts >= GEO_CACHE_PRAZO ||
+      dados.uf !== (cidade.uf || null) ||
+      dados.nome !== normalizarNomeCidade(cidade.nome)) {
+    return null;
+  }
+  return { lat: dados.lat, lon: dados.lon };
+}
+function lerCacheGeo(cidade) {
+  const doCacheMem = _registroGeoValido(
+    _geoCacheMem.get(cidade.chave), cidade);
+  if (doCacheMem) return doCacheMem;
+  try {
+    const bruto = window.localStorage.getItem(
+      GEO_CACHE_PREFIXO + cidade.chave);
+    if (typeof bruto !== "string" || bruto.length > 512) {
+      return null;
+    }
+    const dados = JSON.parse(bruto);
+    const achado = _registroGeoValido(dados, cidade);
+    if (achado) _geoCacheMem.set(cidade.chave, dados);
+    return achado;
+  } catch (_) {
+    return null; // sem storage/JSON quebrado: busca de novo
+  }
+}
+function gravarCacheGeo(cidade, coords) {
+  const registro = { lat: coords.lat, lon: coords.lon,
+    ts: Date.now(), uf: cidade.uf || null,
+    nome: normalizarNomeCidade(cidade.nome) };
+  _geoCacheMem.set(cidade.chave, registro);
+  try {
+    window.localStorage.setItem(
+      GEO_CACHE_PREFIXO + cidade.chave,
+      JSON.stringify(registro));
+  } catch (_) { /* memória já guarda nesta abertura */ }
+}
+// Escolha do resultado (fail-closed, ver cabeçalho do
+// bloco): resposta fora do formato documentado, results
+// ausente/não-lista, nome diferente, fora do Brasil,
+// estado divergente da UF ou coordenada inválida nunca
+// viram clima desta cidade.
+// HOMÔNIMAS: manda primeiro o feature_code do
+// Open-Meteo/GeoNames, validado como código exato
+// (maiúsculas, sem espaço; grafia fora do padrão ou
+// tipo errado nunca promove ninguém):
+// nível 3: PPLC/PPLA/PPLA2 — sede administrativa
+// (capital, capital de estado, sede de
+// município: a cidade de verdade);
+// nível 2: PPL — povoado/lugar povoado;
+// nível 1: qualquer outro código válido (PPLA3-5,
+// PPLX, PPLL, STLMT etc.);
+// nível 0: feature_code ausente ou inválido.
+// Só o nível mais alto presente concorre. Nível mais
+// alto com UMA candidata: ela vence, mesmo que as de
+// nível menor não tenham população conhecida — é o
+// caso de Limoeiro-PE (sede PPLA2 com população e 2
+// povoados sem população no mesmo estado: a sede
+// entra e rotula "em Limoeiro-PE"). Nível mais alto
+// com VÁRIAS candidatas distintas: só entra se TODAS
+// tiverem população conhecida (>0) e houver uma maior
+// única — empate real entre sedes principais, ou
+// população ausente/empatada no nível mais alto, é
+// ambíguo: devolve null e quem chama cai na reserva
+// SEM nome ou esconde a temperatura. Nunca chuta a
+// primeira da lista rotulando com a cidade. Entradas
+// repetidas do MESMO lugar (mesmas coordenadas)
+// contam uma vez só, ficando com o maior nível e a
+// população conhecida entre as repetições.
+function _nivelFeatureCode(valor) {
+  if (typeof valor !== "string") return 0;
+  // Código EXATO (v1.01): sem trim/upper — grafia fora do
+  // padrão (minúscula, espaço) nunca promove ninguém.
+  const codigo = valor;
+  if (!/^[A-Z]{1,10}[0-9]?$/.test(codigo)) return 0;
+  if (codigo === "PPLC" || codigo === "PPLA" ||
+      codigo === "PPLA2") return 3;
+  if (codigo === "PPL") return 2;
+  return 1;
+}
+function escolherResultadoGeo(data, cidade) {
+  if (!data || typeof data !== "object" ||
+      Array.isArray(data)) return null;
+  if (data.results === undefined) return null;
+  if (!Array.isArray(data.results)) return null;
+  const nomeAlvo = normalizarNomeCidade(cidade.nome);
+  const estadoAlvo = cidade.uf
+    ? normalizarNomeCidade(UF_ESTADO[cidade.uf]) : null;
+  const candidatos = [];
+  for (const r of data.results.slice(0, 20)) {
+    if (!r || typeof r !== "object" || Array.isArray(r)) continue;
+    if (typeof r.name !== "string" ||
+        normalizarNomeCidade(r.name) !== nomeAlvo) continue;
+    if (!coordsValidas(r.latitude, r.longitude)) continue;
+    if (r.country_code !== "BR") continue;
+    if (estadoAlvo && (typeof r.admin1 !== "string" ||
+        normalizarNomeCidade(r.admin1) !== estadoAlvo)) continue;
+    const pop = (typeof r.population === "number" &&
+      Number.isFinite(r.population) && r.population > 0)
+      ? r.population : null;
+    const nivel = _nivelFeatureCode(r.feature_code);
+    const repetido = candidatos.find((c) =>
+      c.lat === r.latitude && c.lon === r.longitude);
+    if (repetido) {
+      if (repetido.pop === null) repetido.pop = pop;
+      if (nivel > repetido.nivel) repetido.nivel = nivel;
+      continue;
+    }
+    candidatos.push({ lat: r.latitude, lon: r.longitude,
+                      pop, nivel });
+  }
+  if (!candidatos.length) return null;
+  const nivelMax = Math.max(...candidatos.map((c) => c.nivel));
+  const principais = candidatos.filter((c) => c.nivel === nivelMax);
+  if (principais.length === 1) {
+    return { lat: principais[0].lat, lon: principais[0].lon };
+  }
+  if (principais.some((c) => c.pop === null)) return null;
+  principais.sort((x, y) => y.pop - x.pop);
+  if (principais[0].pop === principais[1].pop) return null;
+  return { lat: principais[0].lat, lon: principais[0].lon };
+}
+async function coordsDaCidade(cidade) {
+  const cache = lerCacheGeo(cidade);
+  if (cache) return cache;
+  const url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
+    encodeURIComponent(cidade.nome) +
+    "&count=20&language=pt&format=json";
+ // Mesmo fetch com teto/prazo da temperatura: o prazo
+ // cobre o corpo inteiro (AbortController até o fim da
+ // leitura) e redirect p/ fora da origem é recusado.
+  const text = await fetchTextCapped(url, 32768,
+    "Cidade do clima", "https://geocoding-api.open-meteo.com");
+  if (text === null) return null;
+  let data;
+  try { data = JSON.parse(text); } catch (_) { return null; }
+  const coords = escolherResultadoGeo(data, cidade);
+  if (coords) gravarCacheGeo(cidade, coords);
+  return coords;
 }
 
 // ---------- Faixa: hora certa, calendário e temperatura ----------
@@ -1994,9 +2044,9 @@ if (nowPlayingCandidates().length) {
   const showTemp = cfg.mostrarTemperatura === true;
   if (!showClock && !showTemp) return;
 
-  // Faixa estável: a estrutura (separadores/visibilidade) só muda
-  // quando uma parte aparece ou some; a cada segundo muda SÓ o texto
-  // do relógio, sem reconstruir a faixa nem mexer na data/temperatura.
+ // Faixa estável: a estrutura (separadores/visibilidade) só muda
+ // quando uma parte aparece ou some; a cada segundo muda SÓ o texto
+ // do relógio, sem reconstruir a faixa nem mexer na data/temperatura.
   let barSignature = null;
   let lastClockText = "";
   let lastDateText = "";
@@ -2006,8 +2056,8 @@ if (nowPlayingCandidates().length) {
     if (signature === barSignature) return;
     barSignature = signature;
     bar.hidden = parts.length === 0;
-    // Empilhado: hora grande em cima; embaixo data • temperatura.
-    // O separador só entra antes da temperatura quando há data.
+ // Empilhado: hora grande em cima; embaixo data • temperatura.
+ // O separador só entra antes da temperatura quando há data.
     [clockEl, dateEl, tempEl].forEach((el) => {
       el.classList.toggle("info-sep",
         el === tempEl && Boolean(dateEl.textContent) && Boolean(tempEl.textContent));
@@ -2037,36 +2087,79 @@ if (nowPlayingCandidates().length) {
   let lastTempAt = 0;
   async function updateTemp() {
     if (!showTemp || document.hidden) return;
-    // Freio: voltar à aba não refaz a busca se a última tem
-    // menos de 5 min (o ciclo normal é de 15 min).
+ // Freio: voltar à aba não refaz a busca se a última tem
+ // menos de 5 min (o ciclo normal é de 15 min).
     if (Date.now() - lastTempAt < 5 * 60 * 1000) return;
     lastTempAt = Date.now();
-    const lat = cfg.latitude;
-    const lon = cfg.longitude;
-    // Só número de verdade: null/true/texto não vira 0,0 nem 1,1
-    // rotulado com a cidade. 0,0 também é recusado.
-    if (typeof lat !== "number" || typeof lon !== "number" ||
-        !Number.isFinite(lat) || !Number.isFinite(lon) ||
-        Math.abs(lat) > 90 || Math.abs(lon) > 180 || (lat === 0 && lon === 0)) return;
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
-      "&longitude=" + lon + "&current=temperature_2m&timezone=America%2FSao_Paulo";
-    try {
-      // Redirect da temperatura também não muda a origem: só
-      // vale resposta final do próprio open-meteo (https público,
-      // sem credencial); outra origem esconde a temperatura.
-      const text = await fetchTextCapped(url, 32768, "Temperatura",
-        "https://api.open-meteo.com");
-      if (text === null) throw new Error("sem resposta");
-      const data = JSON.parse(text);
-      const temp = data && data.current && data.current.temperature_2m;
-      if (typeof temp !== "number" || !Number.isFinite(temp) || temp < -50 || temp > 60) {
-        throw new Error("temperatura inválida");
-      }
-      const cidade = cfgText(cfg.cidade);
-      const tempText = Math.round(temp) + "°C" + (cidade ? " em " + cidade : "");
-      if (tempEl.textContent !== tempText) tempEl.textContent = tempText;
-    } catch (_) {
+ // O clima segue o NOME da Cidade: geocodifica o nome
+ // e consulta a temperatura nas coordenadas achadas.
+ // latitude/longitude do config são só RESERVA
+ // opcional: entram quando a cidade não é achada
+ // (nome sem resultado no Brasil/UF, homônimas
+ // ambíguas, sem internet na busca) OU quando a
+ // consulta de temperatura nas coordenadas achadas
+ // falha. Temperatura da RESERVA nunca leva o rótulo
+ // da cidade: a reserva pode ter ficado de outra
+ // cidade (trocar a Cidade mantendo latitude/
+ // longitude velhas) e rotular seria clima errado
+ // com nome novo — só "NN°C", sem nome. Rótulo só
+ // quando as coordenadas vieram da cidade achada
+ // pelo nome E a temperatura veio delas. Cidade
+ // vazia/inválida: sem busca e sem rótulo. Sem
+ // cidade achada e sem reserva válida (ou as duas
+ // consultas falhando), a temperatura some honesta.
+    const cidade = analisarCidade(cfg.cidade);
+    let coordsCidade = null;
+    if (cidade) {
+      try { coordsCidade = await coordsDaCidade(cidade); }
+      catch (_) { coordsCidade = null; } // falha da busca: reserva
+    }
+    const reserva = coordsValidas(cfg.latitude, cfg.longitude)
+      ? { lat: cfg.latitude, lon: cfg.longitude } : null;
+ // Uma consulta de temperatura; null = falhou (rede,
+ // redirect p/ outra origem, corpo/resposta inválida).
+    async function buscarTemp(coords) {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + coords.lat +
+        "&longitude=" + coords.lon + "&current=temperature_2m&timezone=America%2FSao_Paulo";
+      try {
+ // Redirect da temperatura também não muda a origem: só
+ // vale resposta final do próprio open-meteo (https público,
+ // sem credencial); outra origem é falha da consulta.
+        const text = await fetchTextCapped(url, 32768, "Temperatura",
+          "https://api.open-meteo.com");
+        if (text === null) return null;
+        const data = JSON.parse(text);
+        const temp = data && data.current && data.current.temperature_2m;
+        if (typeof temp !== "number" || !Number.isFinite(temp) ||
+            temp < -50 || temp > 60) return null;
+        return temp;
+      } catch (_) { return null; }
+    }
+    let temp = null;
+    let daCidade = false;
+    if (coordsCidade) {
+      temp = await buscarTemp(coordsCidade);
+      daCidade = temp !== null;
+    }
+    if (temp === null && reserva &&
+        !(coordsCidade && reserva.lat === coordsCidade.lat &&
+          reserva.lon === coordsCidade.lon)) {
+ // Cidade achada mas a temperatura dela falhou (ou
+ // cidade não achada): tenta a reserva, SEM rótulo.
+      temp = await buscarTemp(reserva);
+      daCidade = false;
+    }
+    if (temp === null) {
       if (tempEl.textContent) tempEl.textContent = ""; // falha esconde só a temperatura
+    } else {
+ // Rótulo = cidade como o dono escreveu, SÓ se a
+ // temperatura veio das coordenadas dela achada
+ // pelo nome; reserva (ou cidade vazia/inválida)
+ // mostra só o número, nunca nome de cidade em
+ // clima de outro lugar.
+      const tempText = Math.round(temp) + "°C" +
+        (cidade && daCidade ? " em " + cidade.rotulo : "");
+      if (tempEl.textContent !== tempText) tempEl.textContent = tempText;
     }
     renderBar();
   }
@@ -2099,6 +2192,10 @@ installBtn.addEventListener("click", async () => {
   try { await installClick(); } finally { installBusy = false; }
 });
 async function installClick() {
+  if (!installHelp.hidden && !deferredInstall) {
+    installHelp.hidden = true; // tocar de novo fecha a ajuda
+    return;
+  }
   if (isStandalone || appInstalled) {
     installHelp.textContent = textoTela("jaInstalado");
     installHelp.hidden = false;
@@ -2122,14 +2219,14 @@ window.addEventListener("appinstalled", () => {
   appInstalled = true;
   installBtn.textContent = textoTela("botaoInstalado");
   installHelp.hidden = true;
-  if (uiState !== "loading" && !wantPlaying) setStatus(textoTela("statusInstalado"));
+  setStatus(textoTela("statusInstalado"));
 });
 if (isStandalone) installBtn.textContent = textoTela("botaoInstalado");
 
 // ---------- Compartilhar ----------
 function cleanPageUrl() {
-  // Endereço público canônico primeiro: compartilhar/copiar usam
-  // ele mesmo na prévia/file:, não o endereço temporário.
+ // Endereço público canônico primeiro: compartilhar/copiar usam
+ // ele mesmo na prévia/file:, não o endereço temporário.
   const publico = validHttpsUrl(cfg.enderecoPublico);
   if (publico) return publico.endsWith("/") ? publico : publico + "/";
   if (location.protocol === "file:") return "";
@@ -2145,8 +2242,8 @@ shareBtn.addEventListener("click", () => {
   const whats = "https://wa.me/?text=" + encodeURIComponent(shareText());
   const aberta = window.open(whats, "_blank", "noopener,noreferrer");
   if (!aberta) {
-    // Popup bloqueado: avisa e mostra o caminho manual, sem
-    // deixar o toque sem retorno.
+ // Popup bloqueado: avisa e mostra o caminho manual, sem
+ // deixar o toque sem retorno.
     setStatus(cleanPageUrl()
       ? textoTela("copiarReserva", { link: cleanPageUrl() })
       : textoTela("copiarSemLink"));
@@ -2157,12 +2254,11 @@ copyBtn.addEventListener("click", async () => {
   try {
     if (!cleanPageUrl()) throw new Error("file");
     await navigator.clipboard.writeText(cleanPageUrl());
-    const anterior = statusEl.textContent;
+    const anterior = statusEl.hidden ? "" : statusEl.textContent;
     setStatus(textoTela("linkCopiado"));
     setTimeout(() => {
       if (statusEl.textContent === textoTela("linkCopiado")) {
-        setStatus(wantPlaying && uiState === "playing"
-          ? textoTela("statusTocando") : anterior);
+        setStatus(anterior);
       }
     }, 3000);
   } catch (_) {
@@ -2184,12 +2280,96 @@ if (whatsNumber) {
 }
 
 // ---------- Menu "Participe" (WhatsApp) ----------
+// Botão SEMPRE visível na linha de menus (: na
+// ele sumia com o WhatsApp vazio e o dono cobrou). As
+// opções são a lista "participe" do config (aba Participe
+// do editor: adicionar/remover/reordenar/editar), cada
+// uma {rotulo, mensagem}; config antigo sem a lista usa
+// as 5 padrão. Com WhatsApp válido cada opção abre o
+// WhatsApp com a mensagem pronta (só texto codificado no
+// link wa.me do número validado — item plantado não
+// injeta HTML nem URL). Sem WhatsApp: aviso honesto.
+// Lista vazia/toda inválida: aviso sem opções. Nunca
+// botão morto nem link quebrado.
+const PARTICIPE_MAX = 12;
+const PARTICIPE_ROTULO_MAX = 60;
+const PARTICIPE_MENSAGEM_MAX = 300;
+const PARTICIPE_PADRAO = [
+  { rotulo: "Pedido de oração",
+    mensagem: "Olá, {nome}! Quero fazer um pedido de oração:" },
+  { rotulo: "Meu testemunho",
+    mensagem: "Olá, {nome}! Quero contar meu testemunho:" },
+  { rotulo: "Mandar um áudio",
+    mensagem: "Olá, {nome}! Vou mandar um áudio para a rádio." },
+  { rotulo: "Pedir música",
+    mensagem: "Olá, {nome}! Quero pedir uma música:" },
+  { rotulo: "Votar no louvor",
+    mensagem: "Olá, {nome}! Meu voto para o louvor da semana é:" }
+];
+function participeTextoOk(valor, teto) {
+ // Igual ao editor: texto não vazio até o teto em CODE
+ // POINTS (emoji vale 1), sem proibido e com algo visível
+ // de verdade (definição única em temTextoVisivel).
+  return typeof valor === "string" && valor.trim() &&
+    [...valor.trim()].length <= teto &&
+    !TEXTO_PROIBIDO.test(valor) && temTextoVisivel(valor);
+}
+function participeOpcoes() {
+  const bruto = cfg.participe;
+ // Presente com tipo errado (texto/objeto/número/null) NÃO
+ // cai nas opções padrão: o editor recusa esse config, e no
+ // app plantado ele vale lista vazia (aviso sem opções).
+ // Só AUSENTE (config antigo) converte/padrão, abaixo.
+  if (bruto !== undefined && !Array.isArray(bruto)) return [];
+  let lista = Array.isArray(bruto) ? bruto : null;
+  if (!lista) {
+ // Config antigo sem a lista: converte os textos
+ // antigos das opções, preservando o que foi editado.
+    const t = (cfg.textos && typeof cfg.textos === "object")
+      ? cfg.textos : {};
+    const legado = [["partOracao", "partOracaoMsg"],
+      ["partTestemunho", "partTestemunhoMsg"],
+      ["partAudio", "partAudioMsg"],
+      ["partMusica", "pedirMusicaTexto"],
+      ["partVoto", "partVotoMsg"]];
+    lista = legado.some(([r, m]) => r in t || m in t)
+      ? legado.map(([r, m], i) => ({
+          rotulo: typeof t[r] === "string" ? t[r]
+            : PARTICIPE_PADRAO[i].rotulo,
+          mensagem: typeof t[m] === "string" ? t[m]
+            : PARTICIPE_PADRAO[i].mensagem }))
+      : PARTICIPE_PADRAO;
+  }
+  return lista.slice(0, PARTICIPE_MAX)
+    .filter((item) => item && typeof item === "object" &&
+      !Array.isArray(item) &&
+      participeTextoOk(item.rotulo, PARTICIPE_ROTULO_MAX) &&
+      participeTextoOk(item.mensagem, PARTICIPE_MENSAGEM_MAX))
+    .map((item) => ({
+      rotulo: substituirVars(item.rotulo.trim()),
+      mensagem: substituirVars(item.mensagem.trim())
+    }));
+}
 (function menuParticipe() {
-  const numero = String(cfg.whatsapp || "").replace(/\D/g, "");
-  const acoes = document.querySelector(".actions");
-  if (!whatsBtn || whatsBtn.hidden || !acoes || !numero) return;
+  const abrir = $("participeBtn");
+  if (!abrir) return;
+  const numero = whatsNumber;
+  const opcoes = participeOpcoes();
   const dlg = document.createElement("dialog");
-  if (typeof dlg.showModal !== "function") return; // navegador antigo: fica o botão de música
+  if (typeof dlg.showModal !== "function") {
+ // Navegador antigo sem <dialog>: com WhatsApp e opções
+ // fica o botão de música (whatsBtn); senão o toque avisa.
+    if (!numero) {
+      abrir.addEventListener("click", () =>
+        setStatus(textoTela("participeSemWhatsApp")));
+    } else if (!opcoes.length) {
+      abrir.addEventListener("click", () =>
+        setStatus(textoTela("participeSemOpcoes")));
+    } else {
+      abrir.addEventListener("click", () => whatsBtn.click());
+    }
+    return;
+  }
   const criar = (tag, classe, texto) => {
     const el = document.createElement(tag);
     el.className = classe;
@@ -2199,30 +2379,33 @@ if (whatsNumber) {
   dlg.className = "participe";
   dlg.setAttribute("aria-label", textoTela("participeTitulo"));
   dlg.appendChild(criar("h2", "", textoTela("participeTitulo")));
-  [["Oracao"], ["Testemunho"], ["Audio"], ["Musica", "pedirMusicaTexto"], ["Voto"]]
-    .forEach(([nome, chaveMsg]) => {
+  if (!numero) {
+    dlg.appendChild(criar("p", "participe-sem-whats",
+      textoTela("participeSemWhatsApp")));
+  } else if (!opcoes.length) {
+    dlg.appendChild(criar("p", "participe-sem-whats",
+      textoTela("participeSemOpcoes")));
+  } else {
+    opcoes.forEach((opcao) => {
       const a = criar("a", "participe-item");
       a.href = "https://wa.me/" + numero + "?text=" +
-        encodeURIComponent(textoTela(chaveMsg || "part" + nome + "Msg"));
+        encodeURIComponent(opcao.mensagem);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.appendChild(criar("strong", "", textoTela("part" + nome)));
-      a.appendChild(criar("span", "", textoTela("part" + nome + "Sub")));
+      a.appendChild(criar("strong", "", opcao.rotulo));
       a.addEventListener("click", () => dlg.close());
       dlg.appendChild(a);
     });
-  dlg.appendChild(criar("p", "", textoTela("participeAviso")));
+    dlg.appendChild(criar("p", "", textoTela("participeAviso")));
+    whatsBtn.hidden = true;
+  }
   const fechar = criar("button", "btn", textoTela("participeFechar"));
   fechar.type = "button";
   fechar.addEventListener("click", () => dlg.close());
   dlg.appendChild(fechar);
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  const abrir = criar("button", "btn participe-abrir", textoTela("participeBotao"));
-  abrir.type = "button";
   abrir.addEventListener("click", () => dlg.showModal());
-  acoes.parentNode.insertBefore(abrir, acoes);
   document.body.appendChild(dlg);
-  whatsBtn.hidden = true;
 })();
 
 const ICONS = {
@@ -2257,11 +2440,12 @@ const social = $("social");
 });
 
 // ---------- Slides de fotos, textos e comerciais ----------
-// Posição configurável: "abaixo" move a área para depois do status.
+// Posição configurável: "abaixo" move a área para depois do player.
 if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
   const slidesBoxEl = $("slidesBox");
-  if (slidesBoxEl && statusEl && statusEl.parentNode) {
-    statusEl.parentNode.insertBefore(slidesBoxEl, statusEl.nextSibling);
+  const casterBoxEl = $("casterBox");
+  if (slidesBoxEl && casterBoxEl && casterBoxEl.parentNode) {
+    casterBoxEl.parentNode.insertBefore(slidesBoxEl, casterBoxEl.nextSibling);
   }
 }
 (function setupSlides() {
@@ -2276,24 +2460,166 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
     const v = String(value || "").trim();
     if (!v) return "";
     if (/^https:\/\//i.test(v)) return validHttpsUrl(v);
-    // Caminho relativo dentro do pacote: aceita espaço e acento no
-    // nome do arquivo; recusa esquema, //, .. e caracteres de HTML.
+ // Caminho relativo dentro do pacote: aceita espaço e acento no
+ // nome do arquivo; recusa esquema, //, .. e caracteres de HTML.
     if (!/[:<>\"'`\\]/.test(v) && !v.includes("..") && !v.startsWith("/")) return v;
     return "";
   }
 
-  if (raw.length > 30) console.warn("Slides: só os 30 primeiros são usados.");
-  const slides = raw
-    .filter((s) => s && (validImage(s.imagem) || cfgText(s.titulo) || cfgText(s.texto)))
-    .slice(0, 30)
-    .map((s) => ({
-      imagem: validImage(s.imagem),
-      titulo: cfgText(s.titulo, 120),
-      texto: cfgText(s.texto, 240),
-      imagemInvalida: Boolean(String(s.imagem || "").trim()) && !validImage(s.imagem),
-      link: validSlideLink(s.link),
+ // TETO DURO DE EXAME: no máximo os 1.000 primeiros
+ // slides BRUTOS são examinados (válidos, vazios ou
+ // inválidos — contam todos), e no máximo 30 VÁLIDOS
+ // entram. É o teto de exame que fecha a classe do
+ // congelamento: 200 mil slides inválidos DISTINTOS
+ // (porta inválida na imagem, título invisível +
+ // imagem inválida, punycode, credencial) custavam
+ // segundos validando um por um, porque nenhum virava
+ // válido p/ bater no teto de 30 e a memoização só
+ // ajuda repetido. Com 1.000, a pior variante medida
+ // fica em dezenas de ms (MANUAL). Lista maior que o
+ // teto: o resto é IGNORADO sem exame, mesmo com
+ // válido depois dele, e o console avisa nomeando o
+ // teto e o total. Dentro do teto, válido depois de
+ // vazios/inválidos continua entrando, na ordem (o
+ // editor limita a 30, então lista normal nunca chega
+ // perto do teto). Checagem barata de conteúdo antes
+ // de validar URL/imagem e memoização continuam.
+ // Depois do 30º válido dentro do teto, a varredura
+ // continua só p/ saber se um válido foi cortado DE
+ // FATO: esse aviso só sai nesse caso (30 válidos +
+ // inválidos depois, dentro do teto, = sem aviso).
+ // slideLigue validado UMA vez, fora do laço (modelo +
+ // nome/slogan prontos; por slide só troca o {numero}).
+  const SLIDES_EXAMINAR_MAX = 1000;
+  const slideLigueModelo = textoTelaModelo("slideLigue");
+  const slideLigueDados = {
+    nome: cfgText(cfg.nome) || "a rádio",
+    slogan: cfgText(cfg.slogan, 120),
+    numero: ""
+  };
+  const _memoSlide = new Map();
+  function validacaoMemoizada(tipo, valor, validar) {
+    if (typeof valor !== "string") return validar(valor);
+    const chave = tipo + "\n" + valor;
+    if (_memoSlide.has(chave)) return _memoSlide.get(chave);
+    const resultado = validar(valor);
+    if (_memoSlide.size < 4096) _memoSlide.set(chave, resultado);
+    return resultado;
+  }
+  function imagemHttpsHostRecusado(valor) {
+    if (typeof valor !== "string") return false;
+    const v = valor.trim();
+    if (!/^https:\/\//i.test(v)) return false;
+    const hostCru = hostCruDaUrl(v);
+    return Boolean(hostCru) && !hostCru.startsWith("[") &&
+      !hostEditorValido(hostCru);
+  }
+  const slides = [];
+  let cortou = false;
+  const examinar = Math.min(raw.length, SLIDES_EXAMINAR_MAX);
+  for (let indice = 0; indice < examinar; indice++) {
+    const s = raw[indice];
+    if (!s || typeof s !== "object") continue;
+    const titulo = (typeof s.titulo === "string" && s.titulo)
+      ? cfgText(s.titulo, 120) : "";
+    const texto = (typeof s.texto === "string" && s.texto)
+      ? cfgText(s.texto, 240) : "";
+    const imagemBruta = s.imagem;
+    const linkBruto = s.link;
+    let imagem = "";
+    let link = "";
+    let imagemValidada = false;
+    let linkValidado = false;
+ // Legenda efetiva: texto do dono vence; sem
+ // texto, SÓ slide tel: pode usar o slideLigue que o
+ // dono preencheu (padrão vazio = sem legenda, nunca
+ // "Ligue:" automático). https/sem link: nada.
+    let textoEfetivo = texto;
+    if (!titulo && !texto) {
+ // Barato primeiro: sem imagem bruta e sem chance de
+ // legenda tel:, nada aqui aparece — nem valida URL.
+      const temImagemBruta = typeof imagemBruta === "string"
+        ? imagemBruta.trim() !== ""
+        : Boolean(String(imagemBruta || "").trim());
+      const podeLigue = Boolean(slideLigueModelo) &&
+        typeof linkBruto === "string" &&
+        linkBruto.trim().startsWith("tel:");
+      if (!temImagemBruta && !podeLigue) continue;
+      if (temImagemBruta) {
+ // Imagem https com host já recusado pelo validador
+ // de host: validHttpsUrl recusaria igual, sem pagar
+ // a validação inteira por slide plantado distinto.
+        const chaveMemo = typeof imagemBruta === "string"
+          ? "imagem\n" + imagemBruta : null;
+        if (chaveMemo && _memoSlide.has(chaveMemo)) {
+          imagem = _memoSlide.get(chaveMemo);
+          imagemValidada = true;
+        } else if (imagemHttpsHostRecusado(imagemBruta)) {
+          imagem = "";
+          imagemValidada = true;
+          if (chaveMemo && _memoSlide.size < 4096) {
+            _memoSlide.set(chaveMemo, "");
+          }
+        } else {
+          imagem = validacaoMemoizada("imagem", imagemBruta,
+            validImage);
+          imagemValidada = true;
+        }
+      }
+      if (!imagem) {
+        if (!podeLigue) continue;
+        link = validacaoMemoizada("link", linkBruto,
+          validSlideLink);
+        linkValidado = true;
+        if (!link.startsWith("tel:")) continue;
+        slideLigueDados.numero = formatarTelefoneBr(link);
+        textoEfetivo = aplicarVars(slideLigueModelo,
+          slideLigueDados);
+ // Modelo só "{slogan}" com slogan vazio vira "" e
+ // o slide não aparece (editor simula igual e barra
+ // como vazio, nomeando).
+        if (!textoEfetivo) continue;
+      }
+    }
+    if (!imagemValidada) {
+      imagem = validacaoMemoizada("imagem", imagemBruta,
+        validImage);
+    }
+    if (!linkValidado) {
+      link = (typeof linkBruto === "string" && linkBruto.trim())
+        ? validacaoMemoizada("link", linkBruto, validSlideLink)
+        : "";
+    }
+    if (!textoEfetivo && slideLigueModelo &&
+        link.startsWith("tel:")) {
+      slideLigueDados.numero = formatarTelefoneBr(link);
+      textoEfetivo = aplicarVars(slideLigueModelo,
+        slideLigueDados);
+    }
+    if (!imagem && !titulo && !textoEfetivo) continue;
+    if (slides.length >= 30) { cortou = true; break; }
+    slides.push({
+      imagem,
+      alt: cfgText(s.alt, 120),
+      titulo,
+      texto,
+      textoEfetivo,
+      imagemInvalida: Boolean(String(imagemBruta || "").trim()) && !imagem,
+      link,
       segundos: Math.min(30, Math.max(3, Number(s.segundos) || 6))
-    }));
+    });
+  }
+  if (raw.length > SLIDES_EXAMINAR_MAX) {
+    console.warn("Slides: a lista tem " + raw.length +
+      " slides; só os " + SLIDES_EXAMINAR_MAX +
+      " primeiros foram examinados e o resto foi " +
+      "ignorado (mesmo que haja slide válido depois " +
+      "do teto). O editor limita a 30 slides.");
+  }
+  if (cortou) {
+    console.warn("Slides: só os 30 primeiros slides " +
+      "válidos são usados.");
+  }
 
   if (!slides.length) return;
   box.hidden = false;
@@ -2312,21 +2638,27 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
       const ligacao = slide.link.startsWith("tel:");
       if (!ligacao) el.target = "_blank";
       el.rel = "noopener noreferrer";
-      el.setAttribute("aria-label", ((slide.titulo || "Comercial") +
-        (slide.texto ? ". " + slide.texto : "")) + (ligacao ? " (fazer ligação)" : " (abre em nova aba)"));
+      const rotulo = slide.alt || slide.titulo || "Comercial";
+      el.setAttribute("aria-label", (rotulo +
+        (slide.texto ? ". " + slide.texto : "") +
+        (ligacao ? ". " + formatarTelefoneBr(slide.link) : "")) +
+        (ligacao ? " (fazer ligação)" : " (abre em nova aba)"));
     }
     if (slide.imagem) {
       const img = document.createElement("img");
       img.src = encodeURI(slide.imagem).replace(/#/g, "%23")
         .replace(/\?/g, "%3F");
-      img.alt = slide.titulo || "Comercial da rádio";
+      img.alt = slide.alt || slide.titulo || "Comercial da rádio";
       img.loading = i === 0 ? "eager" : "lazy";
       img.referrerPolicy = "no-referrer"; // slide https externo não recebe a página
       el.appendChild(img);
-      // Uma legenda só: título/texto e, se a imagem quebrar, o
-      // aviso entra NA MESMA legenda (nunca duas empilhadas).
+ // Uma legenda só: título/texto e, se a imagem quebrar, o
+ // aviso entra NA MESMA legenda (nunca duas empilhadas).
       let cap = null;
-      if (slide.titulo || slide.texto) {
+ // Só título/texto do dono (textoEfetivo já resolve o
+ // slideLigue opt-in); sem os dois, sem legenda.
+      const textoCap = slide.textoEfetivo;
+      if (slide.titulo || textoCap) {
         cap = document.createElement("div");
         cap.className = "slide-caption";
         if (slide.titulo) {
@@ -2334,9 +2666,9 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
           strong.textContent = slide.titulo;
           cap.appendChild(strong);
         }
-        if (slide.texto) {
+        if (textoCap) {
           const span = document.createElement("span");
-          span.textContent = slide.texto;
+          span.textContent = textoCap;
           cap.appendChild(span);
         }
         el.appendChild(cap);
@@ -2371,9 +2703,9 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
         strong.textContent = slide.titulo;
         textBox.appendChild(strong);
       }
-      if (slide.texto) {
+      if (slide.textoEfetivo) {
         const span = document.createElement("span");
-        span.textContent = slide.texto;
+        span.textContent = slide.textoEfetivo;
         textBox.appendChild(span);
       }
       if (slide.imagemInvalida) {
@@ -2396,19 +2728,16 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
   const slideEls = Array.from(track.children);
 
   function ajustarAlturaSlide() {
-    const ativo = slideEls[index];
-    if (!ativo || !viewport) return;
+ // Caixa de altura FIXA no CSS: texto e foto têm a
+ // mesma altura total e o play não pula entre slides. O
+ // dataset só ajusta a fonte da legenda longa.
+ // (: caixa fixa também aqui — o widget Caster não
+ // pula entre slides.)
     const slide = slides[index] || {};
     const tamanho = (slide.titulo || "").length +
-      (slide.texto || "").length;
+      (slide.textoEfetivo || "").length;
     document.body.dataset.legenda =
       tamanho > 190 ? "grande" : (tamanho > 80 ? "media" : "curta");
-    // Altura é SÓ do slide ativo: legenda longa de slide
-    // inativo não empurra a tela nem deixa buraco no ativo.
-    requestAnimationFrame(() => {
-      const altura = ativo.offsetHeight;
-      if (altura > 0) viewport.style.height = altura + "px";
-    });
   }
   window.addEventListener("resize", ajustarAlturaSlide);
   function render() {
@@ -2469,7 +2798,7 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
     const dx = event.changedTouches[0].clientX - touchX;
     touchX = null;
     if (Math.abs(dx) > 45) {
-      // Arrastar para passar o slide não pode abrir o link do anunciante.
+ // Arrastar para passar o slide não pode abrir o link do anunciante.
       suppressClickUntil = Date.now() + 600;
       goTo(index + (dx < 0 ? 1 : -1), true);
     }
@@ -2499,7 +2828,7 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
                  Thu: "quinta", Fri: "sexta", Sat: "sabado" };
   const grade = {}; // dia -> { lidaEm, programas }
 
-  function agoraNaRadio() { // horário de Pernambuco, onde quer que o ouvinte esteja
+  function agoraNaRadio() { // horário da rádio (America/Recife), onde quer que o ouvinte esteja
     const p = {};
     new Intl.DateTimeFormat("en-US", { timeZone: "America/Recife",
       weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -2507,30 +2836,71 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
     return { dia: DIAS[p.weekday], minuto: Number(p.hour) * 60 + Number(p.minute) };
   }
 
+ // Linha válida: HH:MM-HH:MM | nome | locutor. Horário fora
+ // de 00:00-23:59 (fim pode ser 24:00 ou 00:00 = meia-noite),
+ // fim menor/igual ao início e linha sem nome são IGNORADAS
+ // no app; o editor barra ao aplicar nomeando arquivo/linha.
+ // Programa que passa da meia-noite: dividir entre os dias.
   function lerGrade(texto) {
     const linha = /^\s*(\d{1,2})[:h](\d{2})\s*(?:-|–|às|as|a)\s*(\d{1,2})[:h](\d{2})\s*\|([^|]+)(?:\|(.*))?$/;
-    return texto.split(/\r?\n/).map((l) => l.match(linha)).filter(Boolean).map((m) => {
-      const inicio = Number(m[1]) * 60 + Number(m[2]);
-      let fim = Number(m[3]) * 60 + Number(m[4]);
-      if (fim <= inicio) fim = 24 * 60; // termina à meia-noite
-      return { inicio, fim, nome: cfgText(m[5], 80), locutor: cfgText(m[6] || "", 80),
-               horario: m[1].padStart(2, "0") + ":" + m[2] + " às " + m[3].padStart(2, "0") + ":" + m[4] };
+    const programas = [];
+    texto.split(/\r?\n/).forEach((l) => {
+      const m = l.match(linha);
+      if (!m) return;
+      const hi = Number(m[1]), mi = Number(m[2]);
+      const hf = Number(m[3]), mf = Number(m[4]);
+      const nome = cfgText(m[5], 80);
+      if (!nome || hi > 23 || mi > 59 || mf > 59 || hf > 24 ||
+          (hf === 24 && mf !== 0)) return;
+      const inicio = hi * 60 + mi;
+      let fim = hf * 60 + mf;
+      if (fim === 0) fim = 24 * 60; // 22:00-00:00 termina à meia-noite
+      if (fim <= inicio) return; // invertido/duração zero: fora
+      programas.push({ inicio, fim, nome,
+        locutor: cfgText(m[6] || "", 80),
+        horario: m[1].padStart(2, "0") + ":" + m[2] + " às " +
+          m[3].padStart(2, "0") + ":" + m[4] });
     });
+    return programas;
+  }
+ // Programa atual quando há sobreposição: o que começou por
+ // último; empate de início, o primeiro da lista. Faixa e
+ // grade usam ESTA escolha — só um ganha "No ar agora".
+  function programaAtual(programas, minuto) {
+    let atual = null;
+    programas.forEach((p) => {
+      if (minuto >= p.inicio && minuto < p.fim &&
+          (!atual || p.inicio > atual.inicio)) atual = p;
+    });
+    return atual;
   }
 
+ // null = não carregou (erro); [] = carregou e o dia está
+ // sem grade cadastrada. Prazo de 4s cobre fetch E corpo:
+ // o timer só desliga depois do arrayBuffer (corpo
+ // pendurado sem service worker também aborta).
   async function carregarGrade(dia) {
     const salva = grade[dia];
     if (salva && Date.now() - salva.lidaEm < 5 * 60000) return salva.programas;
     try {
-      const r = await fetch("programacao/" + dia + ".txt", { cache: "no-cache" });
-      if (!r.ok) throw new Error(String(r.status));
-      const bytes = await r.arrayBuffer();
+      const ctrl = typeof AbortController === "function"
+        ? new AbortController() : null;
+      const prazo = ctrl
+        ? setTimeout(() => ctrl.abort(), 4000) : null;
+      let bytes;
+      try {
+        const r = await fetch("programacao/" + dia + ".txt",
+          { cache: "no-cache",
+            signal: ctrl ? ctrl.signal : undefined });
+        if (!r.ok) throw new Error(String(r.status));
+        bytes = await r.arrayBuffer();
+      } finally { if (prazo) clearTimeout(prazo); }
       let texto;
       try { texto = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
       catch (_) { texto = new TextDecoder("windows-1252").decode(bytes); }
       grade[dia] = { lidaEm: Date.now(), programas: lerGrade(texto) };
     } catch (_) {
-      if (!salva) return [];
+      return salva ? salva.programas : null;
     }
     return grade[dia].programas;
   }
@@ -2545,28 +2915,67 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
   const caixaSlides = $("slidesBox");
   caixaSlides.parentNode.insertBefore(faixa, caixaSlides);
 
+  let seqFaixa = 0;
   async function atualizarNoAr() {
+    const seq = ++seqFaixa; // resposta velha não sobrescreve a nova
     const { dia, minuto } = agoraNaRadio();
     const programas = await carregarGrade(dia);
-    // Se dois se sobrepõem, vale o que começou por último.
-    const atual = programas.filter((p) => minuto >= p.inicio && minuto < p.fim)
-      .sort((x, y) => y.inicio - x.inicio)[0];
-    const prox = programas.filter((p) => p.inicio > minuto)
-      .sort((x, y) => x.inicio - y.inicio)[0];
-    const p = atual || prox;
+    if (seq !== seqFaixa) return;
+    const lista = programas || [];
+    const atual = programaAtual(lista, minuto);
+    let p = atual;
+    let rotulo = "noArAgora";
+    if (!p) {
+      p = lista.filter((x) => x.inicio > minuto)
+        .sort((x, y) => x.inicio - y.inicio)[0];
+      rotulo = "aSeguir";
+    }
+    if (!p) {
+ // Acabou a grade de hoje (ou dia sem grade): anuncia o
+ // primeiro programa do próximo dia que tiver grade.
+      const ordem = Object.values(DIAS);
+      for (let k = 1; k <= 7 && !p; k++) {
+        const proxDia = ordem[(ordem.indexOf(dia) + k) % 7];
+        const doDia = await carregarGrade(proxDia);
+        if (seq !== seqFaixa) return;
+        if (doDia && doDia.length) {
+          p = doDia.slice().sort((x, y) => x.inicio - y.inicio)[0];
+          rotulo = k === 1 ? "aSeguirAmanha" : "aSeguir";
+        }
+      }
+    }
     faixa.hidden = !p;
     if (!p) return;
-    let info = textoTela(atual ? "noArAgora" : "aSeguir") + " • " + p.horario;
+    let info = textoTela(rotulo) + " • " + p.horario;
     if (p.locutor && !/^autom[aá]tico$/i.test(p.locutor)) info += " • " + p.locutor;
     faixaInfo.textContent = info;
     faixaNome.textContent = p.nome;
+    faixa.setAttribute("aria-label",
+      info + ". " + p.nome + ". Abrir a programação.");
   }
 
-  // ---------- Grade completa (botão "Programação") ----------
+ // ---------- Grade completa (botão "Programação") ----------
   (function menuProgramacao() {
-    const acoes = document.querySelector(".actions");
+    const abrir = $("programacaoBtn");
     const dlg = document.createElement("dialog");
-    if (!acoes || typeof dlg.showModal !== "function") return;
+    if (!abrir) return;
+    if (typeof dlg.showModal !== "function") {
+ // Sem <dialog>: o botão continua vivo e resume a
+ // grade de hoje no status (nunca botão morto).
+      abrir.addEventListener("click", async () => {
+        const programas = await carregarGrade(agoraNaRadio().dia);
+        if (!programas || !programas.length) {
+          setStatus(textoTela(programas
+            ? "programacaoSemGrade" : "programacaoErro"));
+          return;
+        }
+        setStatus(programas.slice()
+          .sort((x, y) => x.inicio - y.inicio)
+          .map((pr) => pr.horario + " " + pr.nome)
+          .join(" • ").slice(0, 300));
+      });
+      return;
+    }
     const criar = (tag, classe, texto) => {
       const el = document.createElement(tag);
       el.className = classe;
@@ -2589,13 +2998,16 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
       const programas = await carregarGrade(dia);
       if (escolhido !== dia) return; // outro dia foi tocado enquanto carregava
       lista.replaceChildren();
-      if (!programas.length) {
-        lista.appendChild(criar("p", "", textoTela(grade[dia] ? "programacaoVazia" : "programacaoErro")));
+      if (!programas || !programas.length) {
+        lista.appendChild(criar("p", "", textoTela(programas
+          ? "programacaoSemGrade" : "programacaoErro")));
         return;
       }
       const agora = agoraNaRadio();
+      const atualGrade = dia === agora.dia
+        ? programaAtual(programas, agora.minuto) : null;
       programas.slice().sort((x, y) => x.inicio - y.inicio).forEach((p) => {
-        const noAr = dia === agora.dia && agora.minuto >= p.inicio && agora.minuto < p.fim;
+        const noAr = p === atualGrade;
         const item = criar("div", "grade-item" + (noAr ? " no-ar" : ""));
         item.appendChild(criar("span", "", p.horario + (noAr ? " • " + textoTela("noArAgora") : "")));
         item.appendChild(criar("strong", "", p.nome));
@@ -2618,16 +3030,9 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
     fechar.addEventListener("click", () => dlg.close());
     dlg.appendChild(fechar);
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    const abrir = criar("button", "btn participe-abrir", titulo);
-    abrir.type = "button";
     const abrirGrade = () => { dlg.showModal(); mostrar(agoraNaRadio().dia); };
     abrir.addEventListener("click", abrirGrade);
     faixa.addEventListener("click", abrirGrade);
-    const linha = criar("div", "menus");
-    const participe = document.querySelector(".participe-abrir");
-    acoes.parentNode.insertBefore(linha, acoes);
-    if (participe) linha.appendChild(participe);
-    linha.appendChild(abrir);
     document.body.appendChild(dlg);
   })();
 
@@ -2637,51 +3042,6 @@ if (String(cfg.posicaoSlides || "acima").trim().toLowerCase() === "abaixo") {
     if (!document.hidden) atualizarNoAr();
   });
 })();
-
-// Estado inicial: só o play visível.
-setUi("idle");
-const initialProblem = streamProblem();
-if (initialProblem) {
-  setUi("error");
-  setStatus(initialProblem, true);
-}
-{
-  // Aviso "Toque para ouvir" funciona SEMPRE (autoplay ou play
-  // manual bloqueado, ex.: iframe sem permissão): botão grande e
-  // toque neutro iniciam; foco/visibilidade só no autoplay.
-  const tentarAutoplay = () => {
-    if (!autoplayBlocked || autoplayDismissed || wantPlaying) return;
-    autoplayBlocked = false;
-    hideAutoplayOverlay();
-    retryCount = 0;
-    totalRetries = 0;
-    startPlayback(false);
-  };
-  if (autoplayMainBtn) autoplayMainBtn.addEventListener("click", tentarAutoplay);
-  document.addEventListener("pointerdown", (event) => {
-    if (!autoplayBlocked || autoplayDismissed || wantPlaying) return;
-    const alvo = event.target;
-    if (alvo && alvo.closest && alvo.closest("#autoplayCloseBtn")) return;
-    if (alvo && alvo.closest && alvo.closest("a, input, select, .slide, .social, .actions, .controls-row")) return;
-    if (alvo && alvo.closest && alvo.closest("button") && !playBtn.contains(alvo) &&
-        !(autoplayOverlay && autoplayOverlay.contains(alvo))) return;
-    if (alvo && playBtn.contains(alvo)) suppressPlayClickUntil = Date.now() + 1000;
-    tentarAutoplay();
-  });
-  if (cfg.autoplay === true && !initialProblem) {
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) tentarAutoplay(); });
-    window.addEventListener("focus", tentarAutoplay);
-    window.addEventListener("pageshow", tentarAutoplay);
-  }
-}
-if (!initialProblem && cfg.autoplay === true) {
-  // Autoplay ligado no config/editor: tenta tocar ao abrir. Se o
-  // navegador bloquear o som sem toque, o status pede o toque e o
-  // primeiro toque em qualquer lugar da página inicia.
-  retryCount = 0;
-  totalRetries = 0;
-  startPlayback(false);
-}
 
 // ---------- Service worker ----------
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

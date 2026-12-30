@@ -2,3 +2,7 @@
 # Um programa por linha:  início-fim | nome do programa | locutor
 # Exemplo:  08:00-09:00 | Nome do programa | Nome do locutor
 # Linhas com # são ignoradas. Salve em UTF-8.
+# Sem linhas de programa = grade deste dia ainda não cadastrada.
+
+00:00-11:00 | Forrozão | Automático
+12:00-23:00 | Bregão | Automático

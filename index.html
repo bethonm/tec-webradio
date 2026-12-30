@@ -6,9 +6,9 @@
   <!-- Só a origem como Referer (sem caminho/query); no-referrer
        global poderia quebrar stream protegido por Referer. -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>TEC Web Rádio — Ouça ao vivo</title>
-  <meta name="description" content="Ouça a TEC Web Rádio ao vivo no celular ou no computador. Sempre Com Você">
-  <meta name="theme-color" content="#0b1026">
+  <title>Tec Web Rádio — Ouça ao vivo</title>
+  <meta name="description" content="Ouça a Tec Web Rádio ao vivo no celular ou no computador. Sempre Com Você!">
+  <meta name="theme-color" content="#071633">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
@@ -16,9 +16,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TEC Web Rádio">
-  <meta property="og:title" content="TEC Web Rádio — Ouça ao vivo">
-  <meta property="og:description" content="Sempre Com Você Toque e ouça ao vivo.">
+  <meta name="apple-mobile-web-app-title" content="Tec Web Rádio">
+  <meta property="og:title" content="Tec Web Rádio — Ouça ao vivo">
+  <meta property="og:description" content="Sempre Com Você! Toque e ouça ao vivo.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta property="og:image:type" content="image/png">
@@ -26,15 +26,15 @@
   <meta property="og:image:height" content="628">
   <meta name="twitter:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; media-src https:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; media-src 'none'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.cloud.caster.fm; frame-src https://widgets.cloud.caster.fm; worker-src 'self'; base-uri 'self'">
   <link rel="stylesheet" href="style.css">
-  <noscript><style>.play,.actions,.volume-row,.sleep-row{display:none!important}</style></noscript>
+  <noscript><style>.actions,.menus,.sleep-status{display:none!important}</style></noscript>
 </head>
 <body>
   <main class="card" aria-label="Player da rádio">
     <div class="logo-box">
-      <a class="logo-link" id="logoLink" href="https://tecwebradio.ismyradio.com" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site oficial da TEC Web Rádio">
-        <img class="logo" id="radioLogo" src="logo/logo.png" alt="Logo da Moriá FM 99,5">
+      <a class="logo-link" id="logoLink" href="https://tecwebradio.ismyradio.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site oficial da Tec Web Rádio">
+        <img class="logo" id="radioLogo" src="logo/logo.png" alt="Logo da Tec Web Rádio">
       </a>
     </div>
 
@@ -42,7 +42,7 @@
       <span id="infoClock"></span><span id="infoDate"></span><span id="infoTemp"></span>
     </p>
 
-    <h1 class="sr-only">TEC Web Rádio</h1>
+    <h1 class="sr-only">Tec Web Rádio</h1>
 
     <section class="slides" id="slidesBox" aria-label="Comerciais e avisos da rádio" hidden>
       <div class="slides-viewport" id="slidesViewport">
@@ -56,39 +56,31 @@
       </div>
     </section>
 
-    <div class="now-playing" id="nowPlaying" aria-label="Tocando agora" hidden>
-      <span class="now-label" id="nowLabel">Tocando agora</span>
-      <strong id="nowTitle"></strong>
-    </div>
+    <section class="caster-box" id="casterBox" aria-label="Player oficial da rádio">
+      <div id="casterWidget"></div>
+      <p class="caster-aviso" id="casterAviso" role="status" hidden></p>
+      <a class="btn caster-fallback" id="casterFallback" href="https://tecwebradio.ismyradio.com/player" target="_blank" rel="noopener noreferrer" hidden>Ouvir no player oficial</a>
+      <div class="caster-desligado" id="casterDesligado" hidden>
+        <p class="caster-desligado-aviso" id="casterDesligadoAviso" role="status">Rádio desligada pelo temporizador.</p>
+        <button class="btn caster-ligar" id="casterLigarBtn" type="button">Ligar o player</button>
+      </div>
+    </section>
 
+    <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+    <noscript><p class="status error">Ative o JavaScript do navegador para ouvir a rádio nesta página, ou abra o <a href="https://tecwebradio.ismyradio.com/player">player oficial</a>.</p></noscript>
 
-    <button class="play" id="playBtn" type="button" aria-label="Ouvir a rádio">
-      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-      <span class="spinner" id="spinner" hidden aria-hidden="true"></span>
-    </button>
-
-    <p class="status" id="status" role="status" aria-live="polite">Toque em ▶ para ouvir</p>
-    <noscript><p class="status error">Ative o JavaScript do navegador para ouvir a rádio nesta página.</p></noscript>
-
-    <div class="controls-row">
-    <div class="volume-row" id="volumeRow">
-      <button class="icon-btn" id="muteBtn" type="button" aria-label="Silenciar" aria-pressed="false">
-        <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-        <svg id="muteIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
-      </button>
-      <input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
-    </div>
-
-    <div class="sleep-row">
-      <select id="sleepTimer" aria-label="Desligar sozinho">
+    <div class="menus" id="menus">
+      <button class="btn participe-abrir" id="participeBtn" type="button">Participe</button>
+      <button class="btn participe-abrir" id="programacaoBtn" type="button">Programação</button>
+      <select class="sleep-select" id="sleepTimer" aria-label="Desligar sozinho">
         <option value="0">Desligar: não</option>
         <option value="15">Desligar: 15 min</option>
         <option value="30">Desligar: 30 min</option>
         <option value="60">Desligar: 1 hora</option>
+        <option value="agora">Desligar agora</option>
       </select>
     </div>
-    </div>
+    <p class="sleep-status" id="sleepStatus" role="status" aria-live="polite" hidden></p>
 
     <div class="actions">
       <button class="btn primary" id="installBtn" type="button">📲 Instalar o app</button>
@@ -103,13 +95,6 @@
 
   </main>
 
-
-  <div class="autoplay-overlay" id="autoplayOverlay" hidden>
-    <button class="autoplay-main" id="autoplayMainBtn" type="button"><span id="autoplayOverlayText">▶ Toque para ouvir</span></button>
-    <button class="autoplay-close" id="autoplayCloseBtn" type="button" aria-label="Fechar o aviso de tocar para ouvir">×</button>
-  </div>
-
-  <audio id="audio" preload="none" playsinline></audio>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

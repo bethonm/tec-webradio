@@ -1,6 +1,6 @@
 {
-  "background_color": "#0b1026",
-  "description": "Ouça a TEC Web Rádio ao vivo. Sempre Com Você",
+  "background_color": "#071633",
+  "description": "Ouça a Tec Web Rádio ao vivo. Sempre Com Você!",
   "display": "standalone",
   "icons": [
     {
@@ -23,10 +23,10 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "TEC Web Rádio",
+  "name": "Tec Web Rádio",
   "orientation": "portrait",
   "scope": ".",
-  "short_name": "TEC Web Rádio",
+  "short_name": "Tec Web Rádio",
   "start_url": ".",
-  "theme_color": "#0b1026"
+  "theme_color": "#071633"
 }

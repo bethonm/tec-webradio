@@ -1,5 +1,5 @@
 "use strict";
-// Correção pós-reauditoria v2.45/v1.36 (SW/AVIF): teto
+// Correção pós-reauditoria (SW/AVIF): teto
 // absoluto de itens/frames do AVIF (máx. 4 itens av01 e
 // 4 frames, 1 por item — antes o teto era só relativo a
 // itens declarados, milhares de infe liberavam milhares
@@ -9,7 +9,7 @@
 // cada item com exatamente um ispe e um av1C associados
 // (sem órfão) e sequence header casando com o ispe do
 // próprio item; tetos absolutos de caixas/extents/OBUs.
-// Correção pós-reauditoria v2.44/v1.35 (SW/cache): status
+// Correção pós-reauditoria (SW/cache): status
 // fora de 200-599 (600/999) nunca serve cópia velha nem
 // mascara erro (vira 502 honesto); rota desconhecida sem
 // content-length herdado (corpo decodificado com o tamanho
@@ -21,7 +21,7 @@
 // mede em fluxo com teto (entrada plantada gigante é
 // descartada sem ler inteira); AVIF multi-frame recusado
 // (frames > itens av01, av1C com frame, mdat sem frame).
-// Correção pós-reauditoria v2.43/v1.34 (SW/cache): AVIF
+// Correção pós-reauditoria (SW/cache): AVIF
 // estático só com brand compatível em lista branca, sem
 // item derivado (grid/iovl/iden), sem idat, extents do iloc
 // só dentro de mdat e TODO mdat/av1C parseado OBU a OBU
@@ -41,7 +41,7 @@
 // em runtime (offline não fica velho em silêncio; acima,
 // 504 honesto); 204/205/304 devolvidos sem corpo (construtor
 // com corpo lançava e caía p/ cópia velha do config).
-// Correção seguinte pós-reauditoria v2.42/v1.33 (SW/cache):
+// Correção seguinte pós-reauditoria (SW/cache):
 // AVIF animado recusado (brand avis/msf1, caixa moov e
 // sequence header com still_picture=0) e dimensão do
 // bitstream AV1, quando legível (av1C/mdat), coerente com
@@ -56,7 +56,7 @@
 // slide segurado durante a promoção e reaplicado depois;
 // put runtime não recria cache apagado (caches.has antes do
 // open, rechecagem depois do put e órfão removido).
-// Correção pós-reauditoria v2.42/v1.33 (parte SW): Vary
+// Correção pós-reauditoria (parte SW): Vary
 // nunca gravado e match/delete com ignoreVary (cópia
 // antiga com Vary:* também acerta offline);
 // opaqueredirect/opaque/status 0 de arquivo do app ou
@@ -69,7 +69,7 @@
 // dimensão/decode (lado <= 6000, <= 24 MP, frames
 // agregados) parseado em PNG/JPEG/GIF/WebP/ICO/AVIF e
 // formato casando com a extensão.
-// Correção pós-reauditoria v2.38/v1.29 + v2.39/v1.30 (parte
+// Correção pós-reauditoria + (parte
 // SW): app.js/style.css só com HASH EXATO (SHA-256) do arquivo
 // entregue — lixo válido com âncoras em comentário/string não
 // passa. Index com tokenizer de contexto (atributo entre
@@ -93,72 +93,80 @@
 //
 // Regras (auditoria 2026-12-27, itens 7, 8, 22 e mitigação do alto 2):
 // - config.js NÃO entra no precache: instalar o app, sozinho, não
-//   grava o config (que pode conter o link do stream com credencial)
-//   no aparelho. Ele só é gravado em runtime, depois de uma busca
-//   online com sucesso e content-type de JavaScript — sem isso o
-//   shell offline abriria sem config e sem stream. Ou seja: a
-//   mitigação reduz a persistência, não a elimina; depois da
-//   primeira carga controlada pelo SW, o config continua gravado
-//   para o offline funcionar. Eliminar de vez exige link de stream
-//   sem credencial ou abrir mão do offline.
+// grava o config (dados configurados da rádio) no aparelho.
+// Ele só é gravado em runtime, depois de uma busca online com
+// sucesso e content-type de JavaScript — sem isso o shell
+// offline abriria sem config. Ou seja: a mitigação reduz a
+// persistência, não a elimina; depois da primeira carga
+// controlada pelo SW, o config continua gravado para o
+// offline funcionar.
 // - config.js é network-first com prazo LONGO (15 s SEMPRE, com
-//   ou sem cópia em cache): dentro do prazo espera a resposta
-//   nova (rede lenta de 4,5 s entrega o config novo, nunca o
-//   velho por lentidão); vencido o prazo (timeout) ou sem
-//   internet, serve a cópia velha do cache, declarado. Timeout
-//   vale em QUALQUER fase: headers rápidos com corpo pendurado
-//   também caem para a cópia boa (o abort do prazo não é corpo
-//   inválido). Erro HTTP explícito (404/500) e 200 inválido/
-//   disfarçado NÃO servem cópia velha: devolvem o erro (ou 504),
-//   sem mascarar e sem gravar por cima do cache bom.
+// ou sem cópia em cache): dentro do prazo espera a resposta
+// nova (rede lenta de 4,5 s entrega o config novo, nunca o
+// velho por lentidão); vencido o prazo (timeout) ou sem
+// internet, serve a cópia velha do cache, declarado. Timeout
+// vale em QUALQUER fase: headers rápidos com corpo pendurado
+// também caem para a cópia boa (o abort do prazo não é corpo
+// inválido). Erro HTTP explícito (404/500) e 200 inválido/
+// disfarçado NÃO servem cópia velha: devolvem o erro (ou 504),
+// sem mascarar e sem gravar por cima do cache bom.
 // - Redirect de arquivo do shell (config inclusive, precache e
-//   runtime): a URL FINAL precisa ser da própria origem, sem
-//   credencial embutida. Redirect para outra origem (o que
-//   inclui http e host local/privado fora da própria origem)
-//   com corpo válido NÃO é entregue nem cacheado sob a chave da
-//   própria origem: cópia boa do cache ou 504. Redirect dentro
-//   da mesma origem para OUTRO caminho é entregue online, mas
-//   nunca cacheado sob a chave do caminho pedido (slides/a.png
-//   -> slides/b.png não envenena o offline de a.png); no
-//   precache, caminho final diferente reprova o arquivo.
-//   "./" e "index.html" são o mesmo caminho para esta regra.
+// runtime): a URL FINAL precisa ser da própria origem, sem
+// credencial embutida. Redirect para outra origem (o que
+// inclui http e host local/privado fora da própria origem)
+// com corpo válido NÃO é entregue nem cacheado sob a chave da
+// própria origem: cópia boa do cache ou 504. Redirect dentro
+// da mesma origem para OUTRO caminho é entregue online, mas
+// nunca cacheado sob a chave do caminho pedido (slides/a.png
+// -> slides/b.png não envenena o offline de a.png); no
+// precache, caminho final diferente reprova o arquivo.
+// "./" e "index.html" são o mesmo caminho para esta regra.
 // - Os demais arquivos do shell são network-first com prazo de 4 s:
-//   rede lenta/sem internet cai para o cache desta estação.
+// rede lenta/sem internet cai para o cache desta estação.
 // - 200 disfarçado não envenena: js/css/manifest/imagem só entram
-//   no cache com o content-type esperado (ex.: text/html no lugar
-//   de app.js nunca é gravado). Se vier disfarçado e houver cópia
-//   boa em cache, ela é servida (config é a exceção acima); sem
-//   cópia boa, a resposta da rede é devolvida como veio.
+// no cache com o content-type esperado (ex.: text/html no lugar
+// de app.js nunca é gravado). Se vier disfarçado e houver cópia
+// boa em cache, ela é servida (config é a exceção acima); sem
+// cópia boa, a resposta da rede é devolvida como veio.
 // - Precache: arquivo essencial falhando (rede, HTTP != 200,
-//   content-type/corpo/hash inválidos, mesmo após 1 nova
-//   tentativa dentro do prazo total único de ~12 s, 12 arquivos
-//   em paralelo) faz a instalação FALHAR — a versão anterior
-//   continua servindo e o navegador tenta de novo na próxima
-//   visita, em vez de instalar incompleto em silêncio. Opcional
-//   falhando avisa no console e é recuperado depois: ao ser
-//   pedido online, entra no cache em runtime. Promoção do
-//   temporário p/ o vivo com backup/restauração (ver install);
-//   runtime grava arquivo a arquivo, mas app/style pelo hash
-//   exato nunca misturam versão nova com SW velho.
+// content-type/corpo/hash inválidos, mesmo após 1 nova
+// tentativa dentro do prazo total único de ~12 s, 12 arquivos
+// em paralelo) faz a instalação FALHAR — a versão anterior
+// continua servindo e o navegador tenta de novo na próxima
+// visita, em vez de instalar incompleto em silêncio. Opcional
+// falhando avisa no console e é recuperado depois: ao ser
+// pedido online, entra no cache em runtime. Promoção do
+// temporário p/ o vivo com backup/restauração (ver install);
+// runtime grava arquivo a arquivo, mas app/style pelo hash
+// exato nunca misturam versão nova com SW velho.
 // - cache.put não atrasa a exibição: a resposta volta na hora e a
-//   gravação segue em waitUntil.
+// gravação segue em waitUntil.
 // - Navegação para rota desconhecida dentro do escopo (sem extensão
-//   de arquivo, ou .html): online devolve o que o servidor disser
-//   (404 continua 404, nada é cacheado); offline serve o shell.
-//   Arquivo desconhecido (.txt, .svg etc.) não recebe shell.
+// de arquivo, ou .html): online devolve o que o servidor disser
+// (404 continua 404, nada é cacheado); offline serve o shell.
+// Arquivo desconhecido (.txt, .svg etc.) não recebe shell.
 // - SVG nunca entra no Cache Storage (pode conter script e seria
-//   servido da própria origem): slide/logo .svg só online; offline
-//   ele quebra e o restante do app segue.
+// servido da própria origem): slide/logo .svg só online; offline
+// ele quebra e o restante do app segue.
 // - Órfão ao trocar de estação no mesmo caminho: na ativação, cache
-//   de prefixo conhecido (das duas estações) cujas entradas são
-//   deste escopo e não é o cache atual é apagado — inclusive o
-//   config da estação anterior. Cache da outra estação em outro
-//   caminho (entradas fora deste escopo) e cache de prefixo
-//   desconhecido nunca são tocados. Cache vazio é mantido: não
-//   guarda dado nenhum.
-const CACHE = "moria-fm-v68";
-const CACHE_PREFIX = "moria-fm-";
-const PREFIXOS_CONHECIDOS = ["moria-fm-", "ipueira-fm-"];
+// de prefixo conhecido (desta rádio) cujas entradas são
+// deste escopo e não é o cache atual é apagado — inclusive o
+// config da estação anterior. Cache da outra estação em outro
+// caminho (entradas fora deste escopo) e cache de prefixo
+// desconhecido nunca são tocados.
+// - MIGRAÇÃO (v1.01): a base desta rádio veio da Ipueira FM
+// publicada no MESMO endereço; o cache dela (ex.:
+// ipueira-fm-v53) ficava órfão para sempre porque só o
+// prefixo tec- era conhecido. PREFIXOS_MIGRACAO entra SÓ na
+// limpeza da ativação, com a mesma trava de escopo (só apaga
+// se alguma entrada é deste caminho; vazio ou de outro
+// caminho fica intacto) e NUNCA serve conteúdo: match/
+// runtime só leem o CACHE atual (tec-v2). É limpeza de
+// migração declarada, não cache compartilhado.
+const CACHE = "tec-v2";
+const CACHE_PREFIX = "tec-";
+const PREFIXOS_CONHECIDOS = ["tec-"];
+const PREFIXOS_MIGRACAO = ["ipueira-fm-"];
 // Sem config.js de propósito (ver acima).
 // Essencial = sem ele o app instalado/offline quebra: shell,
 // manifest, logo e ícones de instalação. Opcional = só og/apple
@@ -193,8 +201,10 @@ function relDoEscopo(url) {
   return url.pathname.slice(base.length);
 }
 
-// Só arquivos do app entram no cache: título de música da mesma
-// origem (musicaAtualUrl), JSON e afins nunca são cacheados.
+// Só arquivos do app entram no cache: JSON e afins nunca são
+// cacheados. Player oficial Caster.fm (script/iframe de outra
+// origem) nunca é interceptado nem cacheado: o fetch handler
+// devolve na hora qualquer pedido fora da própria origem.
 // .svg fora de propósito (ver cabeçalho).
 function ehArquivoDoApp(rel) {
   return /^(?:index\.html|style\.css|app\.js|config\.js|manifest\.webmanifest|og\.png|programacao\/[a-z]+\.txt|(?:logo|icons|slides)\/.+\.(?:png|jpe?g|webp|gif|avif|ico)|)$/.test(rel);
@@ -225,7 +235,7 @@ function tipoEsperadoOk(rel, res) {
       ct === "text/json" || ct === "application/x-web-app-manifest+json";
   }
   if (rel.startsWith("programacao/")) return ct === "text/plain";
-  // logo/icons/slides/og: imagem de verdade, nunca SVG.
+ // logo/icons/slides/og: imagem de verdade, nunca SVG.
   return ct.startsWith("image/") && ct !== "image/svg+xml";
 }
 
@@ -278,7 +288,7 @@ function _ascii(buf, ini, fim) {
   return String.fromCharCode.apply(null, buf.slice(ini, fim));
 }
 // Imagem completa E com teto de decode (reauditoria
-// v2.42/v1.33): arquivo pequeno não vira bomba no celular.
+//): arquivo pequeno não vira bomba no celular.
 // Teto alinhado ao editor: lado <= 6000 e total <= 24 MP por
 // imagem (logo/ícone/slide/og legítimos passam folgados),
 // estimativa de bytes decodificados <= 128 MiB e frames de
@@ -508,8 +518,8 @@ function _gifValido(buf) {
       if (pos >= buf.length) return false;
       const rotulo = buf[pos];
       pos += 1;
-      // Primeiro sub-bloco de tamanho fixo conhecido: controle
-      // gráfico 4, aplicativo 11, texto puro 12.
+ // Primeiro sub-bloco de tamanho fixo conhecido: controle
+ // gráfico 4, aplicativo 11, texto puro 12.
       const esperado = rotulo === 0xf9 ? 4
         : rotulo === 0xff ? 11 : rotulo === 0x01 ? 12 : -1;
       if (esperado >= 0 &&
@@ -723,7 +733,7 @@ function _icoValido(buf) {
 // o quadro; grade casa com o ispe do tile, alfa com o do
 // alfa). ispe mentindo p/ cima (bitstream menor que o
 // ispe) ou p/ baixo (bitstream muito maior) recusa.
-// Fail-closed (reauditoria v2.43/v1.34): brand compatível
+// Fail-closed (reauditoria): brand compatível
 // fora da lista branca (avis/msf1/heis e qualquer outro),
 // item derivado grid/iovl/iden, caixa idat, extent do iloc
 // fora de mdat ou construction_method != 0, av1C sem
@@ -732,7 +742,7 @@ function _icoValido(buf) {
 // segundo sequence header e mdat extra são parseados, não
 // pulados. Resíduo: mentira de dimensão dentro da folga
 // de 256/lado só o decode do navegador prova.
-// Teto absoluto + vínculo (reauditoria v2.45/v1.36): o
+// Teto absoluto + vínculo (reauditoria): o
 // teto antigo era só RELATIVO (frames <= itens av01), sem
 // teto absoluto — declarar milhares de itens av01 (infe
 // mínimo) liberava milhares de frames pequenos dentro do
@@ -915,10 +925,10 @@ function _avifValido(buf) {
       (ftyp.tam - ftyp.cab) % 4 !== 0) return false;
   const major = _ascii(buf, ftyp.inicio + ftyp.cab,
     ftyp.inicio + ftyp.cab + 4);
-  // avis/msf1/heis = sequência (animado): fora, sem exceção,
-  // no major E em qualquer compatível. Compatível fora da
-  // lista branca de AVIF estático também recusa (fail-closed:
-  // brand desconhecido pode ser sequência/derivado).
+ // avis/msf1/heis = sequência (animado): fora, sem exceção,
+ // no major E em qualquer compatível. Compatível fora da
+ // lista branca de AVIF estático também recusa (fail-closed:
+ // brand desconhecido pode ser sequência/derivado).
   if (!/^(?:avif|avio|mif1|mif2)$/.test(major)) return false;
   for (let p = ftyp.inicio + ftyp.cab + 8;
        p + 4 <= ftyp.inicio + ftyp.tam; p += 4) {
@@ -932,8 +942,8 @@ function _avifValido(buf) {
   if (!unica(caixas, "ftyp") || !unica(caixas, "meta")) {
     return false;
   }
-  // moov = trilha de sequência (animado disfarçado de
-  // brand estático): fora.
+ // moov = trilha de sequência (animado disfarçado de
+ // brand estático): fora.
   if (caixas.some((c) => c.nome === "moov")) return false;
   const mdats = caixas.filter((c) => c.nome === "mdat");
   if (!mdats.length || mdats.length > 8 ||
@@ -944,15 +954,15 @@ function _avifValido(buf) {
   const filhosMeta = lerCaixas(meta.inicio + meta.cab + 4,
     meta.inicio + meta.tam, false, 16);
   if (!filhosMeta) return false;
-  // idat = dado de item escondido dentro do meta, fora do
-  // mdat parseado: fora. iref = referência p/ item derivado
-  // (alfa/miniatura): fora, como antes.
+ // idat = dado de item escondido dentro do meta, fora do
+ // mdat parseado: fora. iref = referência p/ item derivado
+ // (alfa/miniatura): fora, como antes.
   if (filhosMeta.some((c) => c.nome === "idat" ||
       c.nome === "iref")) return false;
-  // Vínculo do meta: hdlr pict, pitm, iloc, iinf e iprp
-  // únicos e presentes — sem um deles não dá para amarrar
-  // frame a item/propriedade, e AVIF estático de verdade
-  // (MIAF) traz todos.
+ // Vínculo do meta: hdlr pict, pitm, iloc, iinf e iprp
+ // únicos e presentes — sem um deles não dá para amarrar
+ // frame a item/propriedade, e AVIF estático de verdade
+ // (MIAF) traz todos.
   const hdlr = unica(filhosMeta, "hdlr");
   const pitm = unica(filhosMeta, "pitm");
   const iloc = unica(filhosMeta, "iloc");
@@ -962,9 +972,9 @@ function _avifValido(buf) {
   if (hdlr.tam < hdlr.cab + 12 ||
       _ascii(buf, hdlr.inicio + hdlr.cab + 8,
         hdlr.inicio + hdlr.cab + 12) !== "pict") return false;
-  // Itens: contagem do iinf casando com os infe, IDs únicos
-  // não-zero, teto absoluto e só av01 (derivado grid/iovl/
-  // iden/tmap e Exif/mime/uri fora — ver cabeçalho).
+ // Itens: contagem do iinf casando com os infe, IDs únicos
+ // não-zero, teto absoluto e só av01 (derivado grid/iovl/
+ // iden/tmap e Exif/mime/uri fora — ver cabeçalho).
   if (iinf.tam < iinf.cab + 6) return false;
   const versaoIinf = buf[iinf.inicio + iinf.cab];
   if (versaoIinf > 1) return false;
@@ -986,8 +996,8 @@ function _avifValido(buf) {
     }
     const versaoInfe = buf[infe.inicio + infe.cab];
     if (versaoInfe !== 2 && versaoInfe !== 3) return false;
-    // v2: version/flags(4) item_ID(2) protection(2) type(4)
-    // v3: item_ID(4) protection(2) type(4)
+ // v2: version/flags(4) item_ID(2) protection(2) type(4)
+ // v3: item_ID(4) protection(2) type(4)
     const iniId = infe.inicio + infe.cab + 4;
     const id = versaoInfe === 2
       ? (buf[iniId] << 8) | buf[iniId + 1]
@@ -1000,7 +1010,7 @@ function _avifValido(buf) {
     }
     itens.set(id, { extents: [] });
   }
-  // pitm: item primário tem que ser um dos av01 declarados.
+ // pitm: item primário tem que ser um dos av01 declarados.
   if (pitm.tam < pitm.cab + 6) return false;
   const versaoPitm = buf[pitm.inicio + pitm.cab];
   if (versaoPitm > 1) return false;
@@ -1010,10 +1020,10 @@ function _avifValido(buf) {
     : (pitm.tam >= pitm.cab + 8
       ? _u32be(buf, pitm.inicio + pitm.cab + 4) : 0);
   if (!itens.has(idPrimario)) return false;
-  // iloc: entrada p/ cada item e só p/ item declarado,
-  // data_reference_index 0 (dado neste arquivo, não em
-  // referência externa), construction_method 0, todo
-  // extent dentro de um mdat, tetos de itens/extents.
+ // iloc: entrada p/ cada item e só p/ item declarado,
+ // data_reference_index 0 (dado neste arquivo, não em
+ // referência externa), construction_method 0, todo
+ // extent dentro de um mdat, tetos de itens/extents.
   {
     let p = iloc.inicio + iloc.cab;
     const fimIloc = iloc.inicio + iloc.tam;
@@ -1076,10 +1086,10 @@ function _avifValido(buf) {
     }
     if (p !== fimIloc) return false;
   }
-  // Cobertura exata: extents de todos os itens, ordenados,
-  // sem sobreposição e cobrindo cada byte de cada mdat —
-  // frame sem dono, byte escondido entre extents e mesmo
-  // quadro apontado por dois itens recusam.
+ // Cobertura exata: extents de todos os itens, ordenados,
+ // sem sobreposição e cobrindo cada byte de cada mdat —
+ // frame sem dono, byte escondido entre extents e mesmo
+ // quadro apontado por dois itens recusam.
   {
     const todos = [];
     for (const dono of itens.values()) {
@@ -1103,8 +1113,8 @@ function _avifValido(buf) {
     }
     if (i !== todos.length) return false;
   }
-  // Propriedades: ipco único com teto, ipma(s) associando
-  // cada item a exatamente um ispe e um av1C, sem órfão.
+ // Propriedades: ipco único com teto, ipma(s) associando
+ // cada item a exatamente um ispe e um av1C, sem órfão.
   const filhosIprp = lerCaixas(iprp.inicio + iprp.cab,
     iprp.inicio + iprp.tam, false, 4);
   if (!filhosIprp) return false;
@@ -1130,8 +1140,8 @@ function _avifValido(buf) {
     if (!_dimensaoOk(w, h)) return false;
     dimensaoIspe.set(ispe, [w, h]);
   }
-  // Associações ipma: item declarado, índice dentro do
-  // ipco, sem repetir propriedade no mesmo item.
+ // Associações ipma: item declarado, índice dentro do
+ // ipco, sem repetir propriedade no mesmo item.
   const associacoes = new Map(); // id -> Set de índices
   for (const ipma of ipmas) {
     let p = ipma.inicio + ipma.cab;
@@ -1181,8 +1191,8 @@ function _avifValido(buf) {
     }
     if (p !== fimIpma) return false;
   }
-  // Cada item: exatamente um ispe e um av1C associados;
-  // nenhum ispe/av1C órfão no ipco.
+ // Cada item: exatamente um ispe e um av1C associados;
+ // nenhum ispe/av1C órfão no ipco.
   const ispeDoItem = new Map();
   const av1cDoItem = new Map();
   const propriedadesUsadas = new Set();
@@ -1204,12 +1214,12 @@ function _avifValido(buf) {
       av1cs.some((c) => !propriedadesUsadas.has(c))) {
     return false;
   }
-  // av1C: config record (4) + configOBUs opcionais: encoder
-  // real (ffmpeg/libaom) grava av1C só com o record, sem
-  // configOBUs — nesse caso quem prova é o extent do item
-  // parseado inteiro abaixo. Com configOBUs, parse inteiro,
-  // no máximo um sequence header, nenhum quadro, e a
-  // dimensão casando com o ispe de cada item associado.
+ // av1C: config record (4) + configOBUs opcionais: encoder
+ // real (ffmpeg/libaom) grava av1C só com o record, sem
+ // configOBUs — nesse caso quem prova é o extent do item
+ // parseado inteiro abaixo. Com configOBUs, parse inteiro,
+ // no máximo um sequence header, nenhum quadro, e a
+ // dimensão casando com o ispe de cada item associado.
   const seqConfere = (seq, ispe) => {
     const [w, h] = dimensaoIspe.get(ispe);
     return seq.still && _dimensaoOk(seq.w, seq.h) &&
@@ -1232,10 +1242,10 @@ function _avifValido(buf) {
       }
     }
   }
-  // Cada item: extents concatenados parseados OBU a OBU
-  // inteiro, exatamente 1 frame (teto absoluto no total),
-  // sequence header presente e casando com o ispe do item,
-  // agregado de pixels dos itens dentro do teto.
+ // Cada item: extents concatenados parseados OBU a OBU
+ // inteiro, exatamente 1 frame (teto absoluto no total),
+ // sequence header presente e casando com o ispe do item,
+ // agregado de pixels dos itens dentro do teto.
   let framesTotal = 0, pixelsTotal = 0;
   for (const [id, dono] of itens) {
     let dados;
@@ -1325,7 +1335,7 @@ function configEstruturaOk(texto) {
       const esperado = c === "}" ? "{" : c === "]" ? "[" : "(";
       if (pilha.pop() !== esperado) return false;
       if (!pilha.length) {
-        // Depois do objeto: só ";" e comentários/espaço.
+ // Depois do objeto: só ";" e comentários/espaço.
         return /^(?:\s|;|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*$/
           .test(texto.slice(i + 1));
       }
@@ -1336,11 +1346,11 @@ function configEstruturaOk(texto) {
 function configValido(texto) {
   if (!configEstruturaOk(texto)) return false;
   try {
-    // Parse apenas: compila e descarta, NUNCA chama.
+ // Parse apenas: compila e descarta, NUNCA chama.
     new Function(texto);
     return true;
   } catch (erro) {
-    // CSP bloqueando compilar não é config inválido.
+ // CSP bloqueando compilar não é config inválido.
     return Boolean(erro && (erro.name === "EvalError" ||
       /unsafe-eval|Content Security Policy/i.test(String(erro.message || ""))));
   }
@@ -1355,9 +1365,9 @@ function configValido(texto) {
 // crypto.subtle, recusa (fail-closed): SW só roda em contexto
 // seguro, onde subtle existe.
 const HASH_APP_JS =
-  "42a9bd22c413ba31b7fe109ae9019050c040ec2112dec6254a9d524fa8895b48";
+  "221bedef1f30860570f66ee55692cc45105b6da5ba3fa993636086d43a9d0441";
 const HASH_STYLE_CSS =
-  "f089965303bd5c9a5cdc108c1aa2221bd2bcaa43ef8d2d7442ed2302bdbb7f7d";
+  "23f1da52ba13e5c7ac87cb713e66e9b780f29c03d3da6e57a0954ad6987402f6";
 async function resumoHex(buf, deadline) {
   const cripto = typeof crypto !== "undefined" ? crypto : null;
   if (cripto && cripto.subtle && cripto.subtle.digest) {
@@ -1367,8 +1377,8 @@ async function resumoHex(buf, deadline) {
     return [...new Uint8Array(resumo)]
       .map((b) => b.toString(16).padStart(2, "0")).join("");
   }
-  // Sem subtle (não deveria acontecer em contexto seguro):
-  // CRC32 + tamanho só p/ comparar cópias do cache entre si.
+ // Sem subtle (não deveria acontecer em contexto seguro):
+ // CRC32 + tamanho só p/ comparar cópias do cache entre si.
   return "crc32:" + _crc32(buf, 0, buf.length).toString(16);
 }
 async function hashConfere(buf, esperado) {
@@ -1405,8 +1415,10 @@ function decodificarEntidades(valor) {
 }
 
 const CSP_ESPERADA = "default-src 'self'; img-src 'self' data: https:; " +
-  "media-src https:; connect-src 'self' https:; " +
-  "style-src 'self' 'unsafe-inline'; script-src 'self'; " +
+  "media-src 'none'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; " +
+  "style-src 'self' 'unsafe-inline'; " +
+  "script-src 'self' https://cdn.cloud.caster.fm; " +
+  "frame-src https://widgets.cloud.caster.fm; " +
   "worker-src 'self'; base-uri 'self'";
 // Index: tokenizer com o contexto do navegador, não marcador
 // colado nem remoção global de comentário. Comentário só é
@@ -1425,27 +1437,33 @@ const CSP_ESPERADA = "default-src 'self'; img-src 'self' data: https:; " +
 // Variantes do editor passam: og:url/canonical absolutos,
 // og:image/twitter:image absolutos, logoLink sem href.
 function indexValido(texto) {
-  // Tetos anti-DoS: index entregue tem ~6 KB e profundidade
-  // < 10; gigante ou muito aninhado recusa na hora, e a
-  // varredura abaixo é linear (sem slice do resto a cada tag,
-  // sem includes na pilha, sem busca repetida de comentário).
+ // Tetos anti-DoS: index entregue tem ~6 KB e profundidade
+ // < 10; gigante ou muito aninhado recusa na hora, e a
+ // varredura abaixo é linear (sem slice do resto a cada tag,
+ // sem includes na pilha, sem busca repetida de comentário).
   if (typeof texto !== "string" || texto.length > 262144) return false;
   const t = texto.charCodeAt(0) === 0xfeff ? texto.slice(1) : texto;
   const doctype = t.slice(0, 256).match(/^\s*<!doctype\s+html\s*>/i);
   if (!doctype) return false;
+ // Só as tags do index do player oficial: sem audio/input/
+ // svg do player próprio removido na ; select/option
+ // voltaram na só p/ o Desligar sozinho (valores
+ // conferidos abaixo). A div.cstrEmbed é montada por JS
+ // (app.js), não vem no index estático, e iframe plantado
+ // no index recusa.
   const TAGS_OK = new Set(["html", "head", "meta", "title", "link",
     "noscript", "body", "main", "div", "a", "img", "p",
-    "span", "h1", "section", "button", "strong", "svg", "path",
-    "input", "select", "option", "nav", "audio", "script"]);
-  // style/textarea/template/iframe/form/base/object... fora:
-  // o único <style> entregue vive DENTRO do noscript do head
-  // (conteúdo conferido como texto, abaixo) e textarea é
-  // RCDATA que não existe no index entregue.
-  const VAZIAS = new Set(["meta", "link", "img", "input"]);
-  // Atributos em lista branca POR TAG (as entregues + as
-  // variantes do editor): srcset/imagesrcset, on*, style,
-  // srcdoc, action, ping, poster, xlink:href etc. não estão
-  // em lista nenhuma e barram em qualquer grafia.
+    "span", "h1", "section", "button", "nav", "script",
+    "select", "option"]);
+ // style/textarea/template/iframe/form/base/object... fora:
+ // o único <style> entregue vive DENTRO do noscript do head
+ // (conteúdo conferido como texto, abaixo) e textarea é
+ // RCDATA que não existe no index entregue.
+  const VAZIAS = new Set(["meta", "link", "img"]);
+ // Atributos em lista branca POR TAG (as entregues + as
+ // variantes do editor): srcset/imagesrcset, on*, style,
+ // srcdoc, action, ping, poster, xlink:href etc. não estão
+ // em lista nenhuma e barram em qualquer grafia.
   const ATRIBUTOS_OK = {
     html: ["lang", "class", "id"],
     head: ["class", "id"],
@@ -1468,15 +1486,8 @@ function indexValido(texto) {
     h1: ["class", "id", "hidden", "aria-label"],
     button: ["class", "id", "hidden", "type", "aria-label",
       "aria-pressed", "disabled"],
-    strong: ["class", "id", "hidden"],
-    svg: ["class", "id", "hidden", "viewbox", "aria-hidden",
-      "role", "focusable"],
-    path: ["class", "id", "d"],
-    input: ["class", "id", "hidden", "type", "min", "max", "step",
-      "value", "aria-label", "disabled"],
-    select: ["class", "id", "hidden", "aria-label", "disabled"],
-    option: ["value", "selected", "disabled", "label"],
-    audio: ["class", "id", "hidden", "preload", "playsinline"],
+    select: ["class", "id", "aria-label"],
+    option: ["value"],
     script: ["src", "defer", "type"],
   };
   const META_NAME_OK = new Set(["viewport", "referrer",
@@ -1487,8 +1498,24 @@ function indexValido(texto) {
   const META_PROPERTY_OK = new Set(["og:title", "og:description",
     "og:type", "og:image", "og:image:type", "og:image:width",
     "og:image:height", "og:url"]);
-  const ESSENCIAIS_ID = ["playBtn", "status", "audio", "radioLogo",
-    "nowTitle", "logoLink", "installBtn", "social"];
+  const ESSENCIAIS_ID = ["status", "radioLogo", "logoLink",
+    "installBtn", "social", "casterBox", "casterWidget",
+    "casterAviso", "casterFallback", "casterDesligado",
+    "casterDesligadoAviso", "casterLigarBtn", "menus",
+    "participeBtn", "programacaoBtn", "sleepTimer",
+    "sleepStatus"];
+ // hidden obrigatório nos ids entregues escondidos, igual
+ // ao editor (_INDEX_POR_ID): sem hidden, casterDesligado/
+ // aviso/fallback apareceriam junto do player ao abrir.
+  const HIDDEN_OBRIGATORIO = new Set(["infoBar", "slidesBox",
+    "casterAviso", "casterFallback", "casterDesligado",
+    "sleepStatus", "status", "whatsBtn", "installHelp"]);
+ // Desligar sozinho: UM select só, o #sleepTimer entregue,
+ // com as 5 opções uma vez cada — select extra inerte ou
+ // opção duplicada fora do entregue recusa, igual ao editor.
+  const OPCOES_DESLIGAR = ["0", "15", "30", "60", "agora"];
+  let selects = 0;
+  const opcoesVistas = new Set();
   const pilha = [];
   const contagem = new Map();
   const ids = new Set();
@@ -1514,15 +1541,15 @@ function indexValido(texto) {
   };
   const espacoHtml = (c) =>
     c === " " || c === "\t" || c === "\n" || c === "\f" || c === "\r";
-  // Fim de uma tag de FECHAMENTO com o tokenizer do navegador:
-  // aspas SÓ abrem valor depois de "="; aspa em nome de atributo
-  // (</title ">) ou em valor sem aspas (</title a=b">) é texto
-  // comum e o ">" seguinte FECHA a tag — a tag depois dela
-  // (refresh, handler) é vista, nunca escondida. Valor entre
-  // aspas de verdade (</title x="> <meta> ">) esconde o ">"
-  // como no navegador. "/" solto antes de outro atributo é
-  // reconsumido (</title /x> tem atributo x; </title //> fecha).
-  // Devolve a posição depois do ">" ou -1 (EOF/aspa aberta).
+ // Fim de uma tag de FECHAMENTO com o tokenizer do navegador:
+ // aspas SÓ abrem valor depois de "="; aspa em nome de atributo
+ // (</title ">) ou em valor sem aspas (</title a=b">) é texto
+ // comum e o ">" seguinte FECHA a tag — a tag depois dela
+ // (refresh, handler) é vista, nunca escondida. Valor entre
+ // aspas de verdade (</title x="> <meta> ">) esconde o ">"
+ // como no navegador. "/" solto antes de outro atributo é
+ // reconsumido (</title /x> tem atributo x; </title //> fecha).
+ // Devolve a posição depois do ">" ou -1 (EOF/aspa aberta).
   const analisarFimTag = (inicio) => {
     let k = inicio;
     let estado = "antesNome";
@@ -1580,16 +1607,16 @@ function indexValido(texto) {
         estado = "antesNome"; // reconsume
         continue;
       }
-      // autoFecha: só ">" fecha; outro caractere reconsome.
+ // autoFecha: só ">" fecha; outro caractere reconsome.
       if (c === ">") return k + 1;
       estado = "antesNome";
     }
     return -1;
   };
-  // Texto cru/RCDATA (script/title/noscript): só o fechamento
-  // próprio com delimitador do navegador (espaço, / ou >)
-  // encerra — </title/>, </script foo> encerram; </titlex> é
-  // texto. Busca linear por "</" (sem regex sobre o resto).
+ // Texto cru/RCDATA (script/title/noscript): só o fechamento
+ // próprio com delimitador do navegador (espaço, / ou >)
+ // encerra — </title/>, </script foo> encerram; </titlex> é
+ // texto. Busca linear por "</" (sem regex sobre o resto).
   const textoCru = (nome, inicio) => {
     let busca = inicio;
     for (;;) {
@@ -1616,24 +1643,24 @@ function indexValido(texto) {
       if (!dentroDe("body") && t.slice(i).trim()) return false;
       break;
     }
-    // Texto fora do body (head/html) fecha o head no navegador
-    // e a CSP seguinte não protegeria: só branco.
+ // Texto fora do body (head/html) fecha o head no navegador
+ // e a CSP seguinte não protegeria: só branco.
     if (!dentroDe("body") && t.slice(i, abre).trim()) return false;
     const prox = t[abre + 1] || "";
     if (!/[a-zA-Z\/!]/.test(prox)) {
-      // "<" solto é texto no body; fora dele, barra. "<?" é
-      // comentário bogus no navegador: barra em qualquer lugar
-      // (dentro de atributo/title/noscript não chega aqui).
+ // "<" solto é texto no body; fora dele, barra. "<?" é
+ // comentário bogus no navegador: barra em qualquer lugar
+ // (dentro de atributo/title/noscript não chega aqui).
       if (prox === "?" || !dentroDe("body")) return false;
       i = abre + 1;
       continue;
     }
     if (prox === "!") {
-      // Comentário SÓ aqui, fora de atributo/texto cru: dentro
-      // de atributo, title ou noscript, <!-- é texto e não
-      // esconde tag nenhuma. Fecha em --> ou --!> (e nas
-      // formas abruptas <!--> e <!--->), como o navegador.
-      // Busca única por "--": sem varrer o resto duas vezes.
+ // Comentário SÓ aqui, fora de atributo/texto cru: dentro
+ // de atributo, title ou noscript, <!-- é texto e não
+ // esconde tag nenhuma. Fecha em --> ou --!> (e nas
+ // formas abruptas <!--> e <!--->), como o navegador.
+ // Busca única por "--": sem varrer o resto duas vezes.
       if (!t.startsWith("<!--", abre)) return false;
       if (t.startsWith("<!-->", abre)) { i = abre + 5; continue; }
       if (t.startsWith("<!--->", abre)) { i = abre + 6; continue; }
@@ -1652,9 +1679,9 @@ function indexValido(texto) {
       continue;
     }
     if (prox === "/") {
-      // Nome da tag de fechamento vai até espaço, / ou > (como
-      // no navegador, = " ' fazem parte do nome e não casam com
-      // a pilha); o resto é tokenizado por analisarFimTag.
+ // Nome da tag de fechamento vai até espaço, / ou > (como
+ // no navegador, = " ' fazem parte do nome e não casam com
+ // a pilha); o resto é tokenizado por analisarFimTag.
       let fimNome = abre + 2;
       while (fimNome < t.length && !espacoHtml(t[fimNome]) &&
              t[fimNome] !== "/" && t[fimNome] !== ">") {
@@ -1671,8 +1698,8 @@ function indexValido(texto) {
       i = depois;
       continue;
     }
-    // Tag de abertura: nome até espaço, / ou >; nome fora da
-    // lista (inclusive com = " ' colados) recusa.
+ // Tag de abertura: nome até espaço, / ou >; nome fora da
+ // lista (inclusive com = " ' colados) recusa.
     let fimNome = abre + 1;
     while (fimNome < t.length && !espacoHtml(t[fimNome]) &&
            t[fimNome] !== "/" && t[fimNome] !== ">") {
@@ -1705,8 +1732,8 @@ function indexValido(texto) {
         while (j < t.length && espacoHtml(t[j])) j += 1;
         const aspa = t[j];
         if (aspa === '"' || aspa === "'") {
-          // Valor entre aspas é texto: tag/CSP/id lá dentro
-          // não é estrutura e não esconde a tag seguinte.
+ // Valor entre aspas é texto: tag/CSP/id lá dentro
+ // não é estrutura e não esconde a tag seguinte.
           const fim = t.indexOf(aspa, j + 1);
           if (fim < 0 || fim - j > 8192) return false;
           valor = t.slice(j + 1, fim);
@@ -1725,7 +1752,7 @@ function indexValido(texto) {
       atributos.set(chave, decodificarEntidades(valor));
       if (atributos.size > 16) return false;
     }
-    // Regras gerais de atributo, em qualquer grafia.
+ // Regras gerais de atributo, em qualquer grafia.
     const permitidos = ATRIBUTOS_OK[nome] || [];
     for (const [chave, valor] of atributos) {
       if (!permitidos.includes(chave)) return false;
@@ -1740,19 +1767,27 @@ function indexValido(texto) {
     }
     const minhaOrdem = ordem;
     ordem += 1;
-    // Contexto: dentro de svg só path/svg; dentro de select só
-    // option; tag de body dentro do head fecharia o head.
-    if (dentroDe("svg") && nome !== "path" && nome !== "svg") {
-      return false;
-    }
-    if (nome === "path" && pai() !== "svg") return false;
-    if (dentroDe("select") && nome !== "option") return false;
-    if (nome === "option" && pai() !== "select") return false;
+ // Contexto: tag de body dentro do head fecharia o head.
     if (dentroDe("head") &&
         !["meta", "title", "link", "noscript"].includes(nome)) {
       return false;
     }
     if (nome === "a" && dentroDe("a")) return false;
+    if (atributos.has("id") &&
+        HIDDEN_OBRIGATORIO.has(atributos.get("id")) &&
+        !atributos.has("hidden")) return false;
+    if (nome === "option") {
+      const valorOpcao = atributos.get("value");
+      if (pai() !== "select" ||
+          !OPCOES_DESLIGAR.includes(valorOpcao) ||
+          opcoesVistas.has(valorOpcao)) return false;
+      opcoesVistas.add(valorOpcao);
+    }
+    if (nome === "select") {
+      selects += 1;
+      if (dentroDe("select") || selects > 1 ||
+          atributos.get("id") !== "sleepTimer") return false;
+    }
     if (nome === "html") {
       if (posHtml >= 0 || pilha.length) return false;
       posHtml = minhaOrdem;
@@ -1809,9 +1844,9 @@ function indexValido(texto) {
         }
         if (prop === "og:url" && !httpsOk(conteudo)) return false;
       } else if (chaves === "content,http-equiv") {
-        // Só a CSP entregue, sem espaço na grafia (com espaço o
-        // navegador pode não reconhecer): refresh e qualquer
-        // outro http-equiv, em qualquer grafia, recusam.
+ // Só a CSP entregue, sem espaço na grafia (com espaço o
+ // navegador pode não reconhecer): refresh e qualquer
+ // outro http-equiv, em qualquer grafia, recusam.
         if (atributos.get("http-equiv").toLowerCase() !==
             "content-security-policy") return false;
         csps += 1;
@@ -1842,7 +1877,7 @@ function indexValido(texto) {
           return false;
         }
       } else if (rel === "canonical") {
-        // Endereço público do editor: absoluto https, um só.
+ // Endereço público do editor: absoluto https, um só.
         canonicos += 1;
         if (canonicos > 1 || !httpsOk(href)) return false;
         if (atributos.has("sizes") || atributos.has("type")) {
@@ -1879,15 +1914,10 @@ function indexValido(texto) {
         atributos.get("type").toLowerCase() !== "button") {
       return false;
     }
-    if (nome === "input" &&
-        (atributos.get("type") || "").toLowerCase() !== "range") {
-      return false;
-    }
-    if (autoFecha && !VAZIAS.has(nome) && nome !== "svg" &&
-        nome !== "path") return false;
-    // Texto cru/RCDATA: script e title até o fechamento
-    // próprio; o conteúdo nunca é estrutura (CSP/id/script
-    // falso dentro do title não conta).
+    if (autoFecha && !VAZIAS.has(nome)) return false;
+ // Texto cru/RCDATA: script e title até o fechamento
+ // próprio; o conteúdo nunca é estrutura (CSP/id/script
+ // falso dentro do title não conta).
     if (nome === "script" || nome === "title") {
       const cru = textoCru(nome, j);
       if (!cru || cru.conteudo.length > 2048) return false;
@@ -1900,10 +1930,10 @@ function indexValido(texto) {
         const tipo = (atributos.get("type") || "").toLowerCase();
         if (tipo && tipo !== "text/javascript" &&
             tipo !== "application/javascript") return false;
-        // async/module/nomodule nem entram na lista de
-        // atributos/tipos acima. defer só nos DOIS ou em
-        // nenhum (conferido no fim): um só inverteria a ordem
-        // config->app.
+ // async/module/nomodule nem entram na lista de
+ // atributos/tipos acima. defer só nos DOIS ou em
+ // nenhum (conferido no fim): um só inverteria a ordem
+ // config->app.
         scripts.push({ src: atributos.get("src") || "",
           defer: atributos.has("defer") });
       }
@@ -1911,24 +1941,25 @@ function indexValido(texto) {
       continue;
     }
     if (nome === "noscript") {
-      // Com scripting ligado o navegador lê noscript como
-      // TEXTO: nada lá dentro é estrutura (CSP, manifest, id,
-      // script dentro de noscript não contam) e nenhuma tag
-      // perigosa passa disfarçada para o scripting desligado.
-      // Só os dois conteúdos entregues, como texto exato: o
-      // <style> do head e o <p class="status error"> do main
-      // (texto do p é editável, sem tag dentro).
+ // Com scripting ligado o navegador lê noscript como
+ // TEXTO: nada lá dentro é estrutura (CSP, manifest, id,
+ // script dentro de noscript não contam) e nenhuma tag
+ // perigosa passa disfarçada para o scripting desligado.
+ // Só os dois conteúdos entregues, como texto exato: o
+ // <style> do head e o <p class="status error"> do main
+ // com o link exato do player oficial (texto editável,
+ // nenhuma outra tag dentro).
       const cru = textoCru(nome, j);
       if (!cru || cru.conteudo.length > 2048) return false;
       if (pai() === "head") {
         noscriptHead += 1;
         if (noscriptHead > 1 ||
-            !/^\s*<style>\s*\.play,\.actions,\.volume-row,\.sleep-row\{display:none!important\}\s*<\/style>\s*$/
+            !/^\s*<style>\s*\.actions,\.menus,\.sleep-status\{display:none!important\}\s*<\/style>\s*$/
               .test(cru.conteudo)) return false;
       } else if (pai() === "main") {
         noscriptMain += 1;
         if (noscriptMain > 1 ||
-            !/^\s*<p\s+class=(["'])status error\1\s*>[^<]*<\/p>\s*$/
+            !/^\s*<p\s+class=(["'])status error\1\s*>[^<]*(?:<a\s+href=(["'])https:\/\/tecwebradio\.ismyradio\.com\/player\2\s*>[^<]*<\/a>[^<]*)?<\/p>\s*$/
               .test(cru.conteudo)) return false;
       } else {
         return false;
@@ -1951,6 +1982,9 @@ function indexValido(texto) {
   if (scripts.length !== 2 || scripts[0].src !== "config.js" ||
       scripts[1].src !== "app.js") return false;
   if (scripts[0].defer !== scripts[1].defer) return false;
+  if (selects !== 1 || opcoesVistas.size !== OPCOES_DESLIGAR.length) {
+    return false;
+  }
   return ESSENCIAIS_ID.every((id) => ids.has(id));
 }
 
@@ -1964,9 +1998,9 @@ function indexValido(texto) {
 // config/index), e aqui ele é limitado a texto visível curto,
 // sem controle/bidi/invisível. Ícones/campos são exatos.
 function jsonSemChaveDuplicada(texto) {
-  // Profundidade limitada: JSON muito aninhado recusa sem
-  // estourar a pilha; número/literal com regex sticky (sem
-  // copiar o resto do texto a cada valor).
+ // Profundidade limitada: JSON muito aninhado recusa sem
+ // estourar a pilha; número/literal com regex sticky (sem
+ // copiar o resto do texto a cada valor).
   let i = 0;
   const n = texto.length;
   const espacos = () => {
@@ -2073,7 +2107,7 @@ function manifestValido(texto) {
         Array.from(v).length > teto || !TEXTO_VISIVEL.test(v)) {
       return false;
     }
-    // Surrogate solto (JSON "\ud800") não é texto exibível.
+ // Surrogate solto (JSON "\ud800") não é texto exibível.
     for (let k = 0; k < v.length; k += 1) {
       const codigo = v.charCodeAt(k);
       if (codigo >= 0xd800 && codigo <= 0xdbff) {
@@ -2083,7 +2117,7 @@ function manifestValido(texto) {
       } else if (codigo >= 0xdc00 && codigo <= 0xdfff) {
         return false;
       }
-      // Não-caractere terminando em FFFE/FFFF em qualquer plano.
+ // Não-caractere terminando em FFFE/FFFF em qualquer plano.
       const ponto = v.codePointAt(k);
       if ((ponto & 0xfffe) === 0xfffe) return false;
     }
@@ -2101,9 +2135,9 @@ function manifestValido(texto) {
       typeof m.background_color !== "string" ||
       !/^#[0-9a-f]{6}$/i.test(m.theme_color) ||
       !/^#[0-9a-f]{6}$/i.test(m.background_color)) return false;
-  // Ícones exatamente os locais entregues: 3, sem duplicado,
-  // sem extra, cada um só com src/sizes/purpose/type exatos
-  // (tipo errado, campo faltando ou a mais recusa).
+ // Ícones exatamente os locais entregues: 3, sem duplicado,
+ // sem extra, cada um só com src/sizes/purpose/type exatos
+ // (tipo errado, campo faltando ou a mais recusa).
   if (!Array.isArray(m.icons) || m.icons.length !== 3) return false;
   const esperado = {
     "icons/icon-192.png": ["192x192", "any"],
@@ -2116,9 +2150,9 @@ function manifestValido(texto) {
     const chaves = Object.keys(icone);
     if (chaves.length !== 4 || chaves.some((k) =>
         !["purpose", "sizes", "src", "type"].includes(k))) return false;
-    // src tem que ser STRING exata: array ["icons/..."] coagia
-    // p/ a chave certa e "__proto__"/"constructor" resolviam
-    // herdadas do objeto — ícone sem maskable/sizes passava.
+ // src tem que ser STRING exata: array ["icons/..."] coagia
+ // p/ a chave certa e "__proto__"/"constructor" resolviam
+ // herdadas do objeto — ícone sem maskable/sizes passava.
     const regra = typeof icone.src === "string" &&
       Object.prototype.hasOwnProperty.call(esperado, icone.src)
       ? esperado[icone.src] : null;
@@ -2130,22 +2164,22 @@ function manifestValido(texto) {
 }
 
 async function corpoValido(rel, res) {
-  // Devolve { bytes, grande } com o corpo INTEIRO validado, ou
-  // false. Quem chama entrega/cacheia `bytes` (reconstruído),
-  // nunca a resposta original: a cauda já foi lida e conferida
-  // dentro do prazo, não sobra rede p/ pendurar depois.
+ // Devolve { bytes, grande } com o corpo INTEIRO validado, ou
+ // false. Quem chama entrega/cacheia `bytes` (reconstruído),
+ // nunca a resposta original: a cauda já foi lida e conferida
+ // dentro do prazo, não sobra rede p/ pendurar depois.
   try {
     const ehImagem = /\.(?:png|jpe?g|webp|gif|avif|ico)$/.test(rel);
-    // Runtime cacheia até o teto absoluto (16 MB): config/
-    // imagem válidos de 8-16 MB não ficam "online novo,
-    // offline velho" em silêncio. Precache segue 8/4 MB.
-    // Acima de 16 MB o corpo é recusado inteiro (504 honesto,
-    // config sem servir velho), nunca entregue sem cachear.
+ // Runtime cacheia até o teto absoluto (16 MB): config/
+ // imagem válidos de 8-16 MB não ficam "online novo,
+ // offline velho" em silêncio. Precache segue 8/4 MB.
+ // Acima de 16 MB o corpo é recusado inteiro (504 honesto,
+ // config sem servir velho), nunca entregue sem cachear.
     const tetoAbsoluto = 16 * 1024 * 1024;
     const tetoCache = tetoAbsoluto;
     const tetoPrecache = (ehImagem ? 4 : 8) * 1024 * 1024;
-    // Consome o corpo ORIGINAL uma vez (sem clone/tee): quem
-    // chama entrega/cacheia os bytes validados reconstruídos.
+ // Consome o corpo ORIGINAL uma vez (sem clone/tee): quem
+ // chama entrega/cacheia os bytes validados reconstruídos.
     let buf;
     if (res.body && res.body.getReader) {
       const leitor = res.body.getReader();
@@ -2168,7 +2202,11 @@ async function corpoValido(rel, res) {
       buf = new Uint8Array(await res.arrayBuffer());
       if (buf.length > tetoAbsoluto) return false;
     }
-    if (!buf.length) return false;
+    if (!buf.length) {
+ // Grade vazia é dia sem programação cadastrada, não erro.
+      return rel.startsWith("programacao/")
+        ? { bytes: buf, grande: false, precacheOk: true } : false;
+    }
     const precacheOk = buf.length <= tetoPrecache;
     if (ehImagem) {
       return imagemCompletaValida(buf, rel)
@@ -2180,6 +2218,16 @@ async function corpoValido(rel, res) {
         rel === "app.js" ? HASH_APP_JS : HASH_STYLE_CSS);
       return ok ? { bytes: buf, grande: false, precacheOk: true } : false;
     }
+    if (rel.startsWith("programacao/")) {
+ // Grade: UTF-8 ou windows-1252 (o app decodifica os dois;
+ // o SW não pode matar o fallback). Só barra binário/
+ // controle disfarçado de texto.
+      const disfarcado = buf.some((b) =>
+        b === 0 || (b < 32 && b !== 9 && b !== 10 && b !== 13));
+      return disfarcado ? false
+        : { bytes: buf, grande: buf.length > tetoCache,
+            precacheOk: buf.length <= tetoPrecache };
+    }
     const texto = new TextDecoder("utf-8", { fatal: true }).decode(buf);
     let ok = false;
     if (rel === "" || rel === "index.html") ok = indexValido(texto);
@@ -2190,9 +2238,9 @@ async function corpoValido(rel, res) {
       ? { bytes: buf, grande: buf.length > tetoCache, precacheOk }
       : false;
   } catch (erro) {
-    // Abort pelo prazo (cabeçalho OU cauda pendurados) NÃO é
-    // corpo inválido: sobe p/ quem chamou tratar como timeout
-    // (config/shell caem p/ a cópia boa; precache tenta de novo).
+ // Abort pelo prazo (cabeçalho OU cauda pendurados) NÃO é
+ // corpo inválido: sobe p/ quem chamou tratar como timeout
+ // (config/shell caem p/ a cópia boa; precache tenta de novo).
     if (erro && (erro.name === "AbortError" || erro.code === 20)) {
       throw erro;
     }
@@ -2219,7 +2267,7 @@ function comPrazo(promessa, ms, rotulo) {
   return Promise.race([promessa, prazo])
     .finally(() => { if (timer) clearTimeout(timer); });
 }
-// Executa fn() (que dispara a operação) só se ainda há prazo
+// Executa fn (que dispara a operação) só se ainda há prazo
 // até o deadline absoluto; devolve/rejeita dentro dele.
 function executarComPrazo(fn, deadline, rotulo) {
   const restante = deadline - Date.now();
@@ -2241,8 +2289,8 @@ async function operacaoComGraca(fn, deadline, rotulo) {
   try {
     return await comPrazo(operacao, restante, rotulo);
   } catch (erro) {
-    // Graça p/ a operação assentar antes de quem chamou mexer
-    // no mesmo cache (rollback/restauração/limpeza).
+ // Graça p/ a operação assentar antes de quem chamou mexer
+ // no mesmo cache (rollback/restauração/limpeza).
     await comPrazo(operacao.then(() => null, () => null),
       1500, rotulo).catch(() => {});
     throw erro;
@@ -2250,7 +2298,7 @@ async function operacaoComGraca(fn, deadline, rotulo) {
 }
 // Fila de mutação por chave (cache + URL), serializando a
 // operação REAL da Cache API — não só a corrida com prazo de
-// quem chama (reauditoria v2.42/v1.33). Put/delete seguinte
+// quem chama (reauditoria). Put/delete seguinte
 // da mesma chave espera o anterior assentar de verdade, então
 // put lento antigo não aterrissa depois do novo, delete de
 // cópia inválida não apaga cópia gravada depois do match
@@ -2330,17 +2378,17 @@ function enfileirarMutacao(nomeCache, url, operacao, opcoes) {
     Promise.resolve();
   const execucao = Promise.allSettled([anterior, apagarAnterior])
     .then(async () => {
-      // verificar pode ser assíncrono (esperar a barreira de
-      // promoção fechar): a fila segura a operação real.
+ // verificar pode ser assíncrono (esperar a barreira de
+ // promoção fechar): a fila segura a operação real.
       if (opcoes && opcoes.verificar &&
           !(await opcoes.verificar())) {
         return false;
       }
       return operacao();
     });
-  // A cauda nunca rejeita: falha de uma operação não trava a
-  // fila nem vira rejeição não tratada de quem já desistiu
-  // pelo prazo.
+ // A cauda nunca rejeita: falha de uma operação não trava a
+ // fila nem vira rejeição não tratada de quem já desistiu
+ // pelo prazo.
   fila.cauda = execucao.then(() => null, () => null);
   return execucao;
 }
@@ -2407,17 +2455,17 @@ function estadoAtivo() {
         (registro.active === eu || registro.active === self)) {
       return "ativo";
     }
-    // Outro SW é o ativo: esta instância é velha, mesmo que
-    // o state dela ainda diga "activated" (instância antiga
-    // que não foi encerrada) — put dela recriava o cache
-    // apagado na ativação do novo.
+ // Outro SW é o ativo: esta instância é velha, mesmo que
+ // o state dela ainda diga "activated" (instância antiga
+ // que não foi encerrada) — put dela recriava o cache
+ // apagado na ativação do novo.
     if (registro && registro.active) return "outro";
     if (eu && eu.state) {
       if (eu.state === "activated" || eu.state === "activating") {
         return "ativo";
       }
-      // installing/installed (esperando): quem serve fetch é
-      // o ativo; esta instância não grava runtime.
+ // installing/installed (esperando): quem serve fetch é
+ // o ativo; esta instância não grava runtime.
       return registro && registro.active ? "outro" : "desconhecido";
     }
     if (registro && registro.active) return "outro";
@@ -2482,11 +2530,11 @@ function registrarTamanhoRuntime(url, bytes) {
 }
 async function semearContabilidadeRuntime(cache, limite) {
   if (_runtimeSemeado) return;
-  // Retomável: aparelho lento com muitos slides não zera o
-  // progresso a cada passada (antes, estourar o limite no
-  // meio descartava tudo e a evicção nunca acontecia). O
-  // parcial medido já entra em _runtimeTamanhos e a passada
-  // evicta pelo conhecido; a próxima continua de onde parou.
+ // Retomável: aparelho lento com muitos slides não zera o
+ // progresso a cada passada (antes, estourar o limite no
+ // meio descartava tudo e a evicção nunca acontecia). O
+ // parcial medido já entra em _runtimeTamanhos e a passada
+ // evicta pelo conhecido; a próxima continua de onde parou.
   if (!_sementeRestante) {
     const chaves = await comPrazo(cache.keys(), 5000,
       "listar runtime");
@@ -2504,11 +2552,11 @@ async function semearContabilidadeRuntime(cache, limite) {
     const resposta = await comPrazo(
       cache.match(url, { ignoreVary: true }), prazoEntrada,
       "ler runtime").catch(() => null);
-    // Medição em FLUXO com teto: entrada plantada gigante
-    // (60 MB com content-length mentindo) não é lida inteira
-    // p/ a memória do SW — acima do teto de runtime (16 MB,
-    // maior entrada válida) ela é inválida e sai do cache,
-    // sem contar como tamanho conhecido.
+ // Medição em FLUXO com teto: entrada plantada gigante
+ // (60 MB com content-length mentindo) não é lida inteira
+ // p/ a memória do SW — acima do teto de runtime (16 MB,
+ // maior entrada válida) ela é inválida e sai do cache,
+ // sem contar como tamanho conhecido.
     let tamanho = null, gigante = false;
     if (resposta) {
       const declarado = resposta.headers
@@ -2541,9 +2589,9 @@ async function semearContabilidadeRuntime(cache, limite) {
           tamanho = null;
         }
       } else {
-        // Sem fluxo legível: content-length honesto dentro do
-        // teto vale; sem ele, estima pelo teto de imagem em
-        // vez de arrayBuffer() sem teto.
+ // Sem fluxo legível: content-length honesto dentro do
+ // teto vale; sem ele, estima pelo teto de imagem em
+ // vez de arrayBuffer sem teto.
         tamanho = Number.isFinite(declarado) && declarado >= 0
           ? declarado : null;
       }
@@ -2563,31 +2611,31 @@ async function semearContabilidadeRuntime(cache, limite) {
 }
 async function passadaTetoRuntime(cache, preservarUrl, liberarBytes) {
   const limite = Date.now() + 10000;
-  // Semente com orçamento menor que o da passada: sobra
-  // tempo p/ evictar pelo parcial conhecido na mesma
-  // passada (semear até o limite e não evictar nada era o
-  // teto letra-morta em aparelho lento).
+ // Semente com orçamento menor que o da passada: sobra
+ // tempo p/ evictar pelo parcial conhecido na mesma
+ // passada (semear até o limite e não evictar nada era o
+ // teto letra-morta em aparelho lento).
   await semearContabilidadeRuntime(cache, Date.now() + 7000);
-  // Mesmo com semente incompleta, evicta pelo parcial
-  // conhecido (e conta o restante não medido na quantidade):
-  // semente lenta não vira teto letra-morta.
+ // Mesmo com semente incompleta, evicta pelo parcial
+ // conhecido (e conta o restante não medido na quantidade):
+ // semente lenta não vira teto letra-morta.
   let total = 0;
   for (const bytes of _runtimeTamanhos.values()) total += bytes;
   const restanteQtd = _sementeRestante
     ? _sementeRestante.length : 0;
   if (restanteQtd) {
-    // Restante não medido entra estimado pela média do
-    // conhecido (ou teto de imagem): sem isto o parcial
-    // conhecido fica abaixo do teto e nada evicta.
+ // Restante não medido entra estimado pela média do
+ // conhecido (ou teto de imagem): sem isto o parcial
+ // conhecido fica abaixo do teto e nada evicta.
     const media = _runtimeTamanhos.size
       ? total / _runtimeTamanhos.size : 4 * 1024 * 1024;
     total += media * restanteQtd;
   }
   let qtd = _runtimeTamanhos.size + restanteQtd;
-  // liberarBytes (put bateu na quota): evicta pelo menos o
-  // tamanho da entrada nova, mesmo se o total conhecido já
-  // estava abaixo do teto (quota pode estar cheia de outra
-  // coisa); sem ele, vale o teto total.
+ // liberarBytes (put bateu na quota): evicta pelo menos o
+ // tamanho da entrada nova, mesmo se o total conhecido já
+ // estava abaixo do teto (quota pode estar cheia de outra
+ // coisa); sem ele, vale o teto total.
   const teto = liberarBytes
     ? Math.min(RUNTIME_TETO_BYTES,
         Math.max(0, total - liberarBytes))
@@ -2597,11 +2645,11 @@ async function passadaTetoRuntime(cache, preservarUrl, liberarBytes) {
     if (total <= teto && qtd <= RUNTIME_TETO_ENTRADAS) break;
     if (url === preservarUrl) continue;
     if (Date.now() > limite) break;
-    // Delete direto (sem fila da chave): enfileirar e esperar
-    // aqui poderia travar em ciclo com o put daquela chave,
-    // que também espera a passada dele. Put em voo da chave
-    // evictada pode aterrissar depois e recriar a entrada —
-    // a passada desse put reavalia o teto no fim.
+ // Delete direto (sem fila da chave): enfileirar e esperar
+ // aqui poderia travar em ciclo com o put daquela chave,
+ // que também espera a passada dele. Put em voo da chave
+ // evictada pode aterrissar depois e recriar a entrada —
+ // a passada desse put reavalia o teto no fim.
     await comPrazo(cache.delete(url, { ignoreVary: true }),
       5000, "evictar runtime").catch(() => false);
     _runtimeTamanhos.delete(url);
@@ -2683,9 +2731,9 @@ async function cancelarComPrazo(res, ms) {
 // reconstrução (respostaDosBytes) os descarta sempre.
 async function bytesDaResposta(resposta, deadline, rotulo,
     teto) {
-  // Leitura com teto: entrada plantada gigante (og de 20 MB
-  // no vivo) não é lida/hasheada/copiada inteira no backup —
-  // estourar o teto lança e quem chama trata como inválida.
+ // Leitura com teto: entrada plantada gigante (og de 20 MB
+ // no vivo) não é lida/hasheada/copiada inteira no backup —
+ // estourar o teto lança e quem chama trata como inválida.
   const limiteBytes = teto || 16 * 1024 * 1024;
   const declarado = resposta && resposta.headers
     ? Number(resposta.headers.get("content-length")) : NaN;
@@ -2767,16 +2815,16 @@ function statusTextSeguro(texto) {
   return limpo.slice(0, 200);
 }
 function respostaDosBytes(res, bytes) {
-  // Lista branca de headers: só content-type atravessa a
-  // reconstrução, mais o content-length EXATO dos bytes
-  // validados. Refresh/Location/Set-Cookie/Clear-Site-Data/
-  // Vary/content-encoding e qualquer outro header da rede ou
-  // de cópia antiga plantada nunca é entregue nem gravado —
-  // cópia offline não redireciona, não limpa dado e não
-  // varia. O status é preservado de propósito (não lavado
-  // p/ 200): quem copia exige status 200 antes, e cópia com
-  // status != 200 continua inválida e é descartada no match,
-  // nunca promovida nem servida.
+ // Lista branca de headers: só content-type atravessa a
+ // reconstrução, mais o content-length EXATO dos bytes
+ // validados. Refresh/Location/Set-Cookie/Clear-Site-Data/
+ // Vary/content-encoding e qualquer outro header da rede ou
+ // de cópia antiga plantada nunca é entregue nem gravado —
+ // cópia offline não redireciona, não limpa dado e não
+ // varia. O status é preservado de propósito (não lavado
+ // p/ 200): quem copia exige status 200 antes, e cópia com
+ // status != 200 continua inválida e é descartada no match,
+ // nunca promovida nem servida.
   const headers = new Headers();
   const tipo = res && res.headers && res.headers.get
     ? res.headers.get("content-type") : null;
@@ -2796,8 +2844,8 @@ function respostaDosBytes(res, bytes) {
 // origem do SW (piloto local), senão o shell nem abriria lá.
 function destinoFinalOk(res) {
   if (!res) return true;
-  // opaqueredirect/opaque (status 0, URL vazia) é redirect
-  // que não dá para conferir: nunca "sem URL = ok".
+ // opaqueredirect/opaque (status 0, URL vazia) é redirect
+ // que não dá para conferir: nunca "sem URL = ok".
   if (res.type === "opaqueredirect" || res.type === "opaque" ||
       res.status === 0) return false;
   if (!res.url) return !res.redirected;
@@ -2856,16 +2904,16 @@ async function precacheUm(cache, nomeCache, path, deadline) {
       const res = await fetch(path, { cache: "reload",
         redirect: "follow",
         signal: ctrl ? ctrl.signal : undefined });
-      // Prazo continua vivo até corpo validado e gravado:
-      // headers rápidos + corpo pendurado não trava a instalação
-      // (o abort sobe de corpoValido e vira nova tentativa/falha).
+ // Prazo continua vivo até corpo validado e gravado:
+ // headers rápidos + corpo pendurado não trava a instalação
+ // (o abort sobe de corpoValido e vira nova tentativa/falha).
       if (res.status !== 200 || res.type === "opaque" ||
           res.type === "opaqueredirect") {
         throw new Error(path + ": HTTP " + res.status);
       }
       if (!destinoFinalOk(res)) {
-        // Redirect p/ outra origem/http/credencial/local: nunca
-        // precacheia corpo de fora sob a chave da própria origem.
+ // Redirect p/ outra origem/http/credencial/local: nunca
+ // precacheia corpo de fora sob a chave da própria origem.
         await cancelarComPrazo(res);
         throw new Error(path + ": redirect para fora da própria origem");
       }
@@ -2879,17 +2927,17 @@ async function precacheUm(cache, nomeCache, path, deadline) {
       }
       const corpo = await corpoValido(rel, res);
       if (!corpo || !corpo.precacheOk) {
-        // Essencial válido dentro do teto de precache declarado
-        // (8 MB texto/4 MB imagem; app/style pelo hash) entra;
-        // inválido/disfarçado reprova o essencial e pula o
-        // opcional c/ aviso (buscado online no runtime).
+ // Essencial válido dentro do teto de precache declarado
+ // (8 MB texto/4 MB imagem; app/style pelo hash) entra;
+ // inválido/disfarçado reprova o essencial e pula o
+ // opcional c/ aviso (buscado online no runtime).
         throw new Error(path + ": corpo vazio/inválido/disfarçado");
       }
       const chave = new URL(path, self.registration.scope).href;
-      // Hash do corpo VALIDADO (antes do put): a conferência
-      // do temporário compara contra ESTE hash, não contra o
-      // que o tmp disser que gravou — put que aterrissa com
-      // bytes trocados/corrompidos reprova a instalação.
+ // Hash do corpo VALIDADO (antes do put): a conferência
+ // do temporário compara contra ESTE hash, não contra o
+ // que o tmp disser que gravou — put que aterrissa com
+ // bytes trocados/corrompidos reprova a instalação.
       const hashValidado = await assinaturaBytes(res.status,
         tipoConteudo(res), corpo.bytes, deadline);
       const copiaTmp = respostaDosBytes(res, corpo.bytes);
@@ -2908,46 +2956,46 @@ async function precacheUm(cache, nomeCache, path, deadline) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
-    // Prazo TOTAL único do precache (~12 s): os 12 arquivos em
-    // paralelo, backup e promoção incluídos. Estourou antes de
-    // tocar no vivo, instalação falha e a versão anterior
-    // continua servindo. Rollback/restauração têm prazo próprio
-    // (~8 s): integridade do vivo não fica refém do prazo do
-    // precache, mas também nunca pendura a instalação.
+ // Prazo TOTAL único do precache (~12 s): os 12 arquivos em
+ // paralelo, backup e promoção incluídos. Estourou antes de
+ // tocar no vivo, instalação falha e a versão anterior
+ // continua servindo. Rollback/restauração têm prazo próprio
+ // (~8 s): integridade do vivo não fica refém do prazo do
+ // precache, mas também nunca pendura a instalação.
     const deadline = Date.now() + 12000;
-    // Precache completo em cache TEMPORÁRIO; só promove com
-    // todos os essenciais. A Cache API NÃO tem transação nem
-    // renomear cache: a promoção é arquivo a arquivo. Por isso
-    // (a) o cache vivo tem nome novo a cada versão e a versão
-    // anterior, em outro nome, segue servindo até a ativação;
-    // (b) se o vivo já tinha entradas (reinstalação do mesmo
-    // nome), só as que a promoção vai SUBSTITUIR são copiadas
-    // p/ um backup VERIFICADO por assinatura antes de tocar
-    // no vivo — config/slides/logo próprio não são copiados,
-    // hasheados nem revertidos (muitos slides não estouram o
-    // prazo nem a quota da instalação; excesso de runtime não
-    // essencial é evictado antes, melhor-esforço). Backup
-    // falhando/incompleto/corrompido aborta com o vivo
-    // intacto, fora a evicção declarada; entrada substituída
-    // com status != 200 é inválida, não entra no backup e o
-    // rollback a apaga em vez de restaurá-la;
-    // (c) promoção falhando no meio faz rollback dirigido das
-    // chaves tentadas (restaura as sobrescritas do backup,
-    // apaga as acrescentadas) e verifica as restauradas por
-    // assinatura — config/slide mais novo que aterrissou
-    // durante a promoção fica, não reprova nem é revertido;
-    // (d) rollback falhando, último recurso é repetir o
-    // dirigido e, na chave que continuar divergente, apagá-la
-    // (shell incompleto degrada offline, não mistura) — o
-    // vivo inteiro NUNCA é apagado, config/runtime ficam.
-    // Limites
-    // declarados: queda de energia no meio da promoção pode
-    // deixar o cache novo parcial no disco, mas ele não ativa
-    // (a instalação não concluiu) e a próxima instalação o
-    // refaz. Operação que estoura o prazo aterrissa na ordem
-    // da fila por chave (ver enfileirarMutacao): rollback/
-    // restauração enfileirados depois dela vencem no fim,
-    // mesmo que a instalação já tenha desistido pelo prazo.
+ // Precache completo em cache TEMPORÁRIO; só promove com
+ // todos os essenciais. A Cache API NÃO tem transação nem
+ // renomear cache: a promoção é arquivo a arquivo. Por isso
+ // (a) o cache vivo tem nome novo a cada versão e a versão
+ // anterior, em outro nome, segue servindo até a ativação;
+ // (b) se o vivo já tinha entradas (reinstalação do mesmo
+ // nome), só as que a promoção vai SUBSTITUIR são copiadas
+ // p/ um backup VERIFICADO por assinatura antes de tocar
+ // no vivo — config/slides/logo próprio não são copiados,
+ // hasheados nem revertidos (muitos slides não estouram o
+ // prazo nem a quota da instalação; excesso de runtime não
+ // essencial é evictado antes, melhor-esforço). Backup
+ // falhando/incompleto/corrompido aborta com o vivo
+ // intacto, fora a evicção declarada; entrada substituída
+ // com status != 200 é inválida, não entra no backup e o
+ // rollback a apaga em vez de restaurá-la;
+ // (c) promoção falhando no meio faz rollback dirigido das
+ // chaves tentadas (restaura as sobrescritas do backup,
+ // apaga as acrescentadas) e verifica as restauradas por
+ // assinatura — config/slide mais novo que aterrissou
+ // durante a promoção fica, não reprova nem é revertido;
+ // (d) rollback falhando, último recurso é repetir o
+ // dirigido e, na chave que continuar divergente, apagá-la
+ // (shell incompleto degrada offline, não mistura) — o
+ // vivo inteiro NUNCA é apagado, config/runtime ficam.
+ // Limites
+ // declarados: queda de energia no meio da promoção pode
+ // deixar o cache novo parcial no disco, mas ele não ativa
+ // (a instalação não concluiu) e a próxima instalação o
+ // refaz. Operação que estoura o prazo aterrissa na ordem
+ // da fila por chave (ver enfileirarMutacao): rollback/
+ // restauração enfileirados depois dela vencem no fim,
+ // mesmo que a instalação já tenha desistido pelo prazo.
     const tmpNome = CACHE + "-tmp";
     const backupNome = CACHE + "-backup";
     let fase = "preparar"; // preparar|backup|promocao
@@ -2956,8 +3004,8 @@ self.addEventListener("install", (event) => {
     let hashesVivo = new Map(); // url substituída -> assinatura
     const tentadas = []; // pedidos cuja promoção foi tentada
     const limparAuxiliares = async () => {
-      // Promoção/rollback mudou entradas do vivo: a conta do
-      // teto runtime ressemeia na próxima gravação.
+ // Promoção/rollback mudou entradas do vivo: a conta do
+ // teto runtime ressemeia na próxima gravação.
       invalidarContabilidadeRuntime();
       const fimLimpeza = Date.now() + 3000;
       await executarComPrazo(() => enfileirarApagarCache(backupNome,
@@ -2974,8 +3022,8 @@ self.addEventListener("install", (event) => {
         fecharBarreiraPromocao();
       }
     };
-    // Duas tentativas p/ operação de rollback/restauração
-    // (falha transitória não pode custar o vivo íntegro).
+ // Duas tentativas p/ operação de rollback/restauração
+ // (falha transitória não pode custar o vivo íntegro).
     const tentarDuas = async (fn, limite, rotulo) => {
       try {
         return await operacaoComGraca(fn, limite, rotulo);
@@ -2984,9 +3032,9 @@ self.addEventListener("install", (event) => {
       }
     };
     try {
-      // Temporário/backup velhos fora, com prazo: se não der
-      // p/ apagar, aborta sem tocar no vivo (nada de promover
-      // entrada velha escondida no temporário).
+ // Temporário/backup velhos fora, com prazo: se não der
+ // p/ apagar, aborta sem tocar no vivo (nada de promover
+ // entrada velha escondida no temporário).
       await operacaoComGraca(() => enfileirarApagarCache(tmpNome,
         () => caches.delete(tmpNome)),
         deadline, "apagar temporário velho");
@@ -2996,24 +3044,24 @@ self.addEventListener("install", (event) => {
       const tmp = await executarComPrazo(() => caches.open(tmpNome),
         deadline, "abrir temporário");
       const todos = ESSENCIAIS.concat(OPCIONAIS);
-      // Evicção do excesso de runtime ANTES do precache: quota
-      // cheia de slide impediria até o temporário de gravar e
-      // a instalação nunca atualizaria. Melhor-esforço com
-      // orçamento curto; essenciais e arquivos do precache
-      // protegidos. Repete antes da promoção (slide que
-      // entrou durante o precache).
+ // Evicção do excesso de runtime ANTES do precache: quota
+ // cheia de slide impediria até o temporário de gravar e
+ // a instalação nunca atualizaria. Melhor-esforço com
+ // orçamento curto; essenciais e arquivos do precache
+ // protegidos. Repete antes da promoção (slide que
+ // entrou durante o precache).
       cache = await executarComPrazo(() => caches.open(CACHE),
         deadline, "abrir cache vivo");
       _cacheVivoExistiu = true;
       await evictarExcessoInstalacao(cache, new Set(todos.map(
         (path) => new URL(path, self.registration.scope).href)),
         deadline);
-      // Opcional pendurado NÃO mata a instalação: opcional tem
-      // prazo próprio bem antes do total (reserva p/ backup/
-      // promoção) e essencial também reserva a promoção.
-      // Antes, og/logo pendurados consumiam os 12 s inteiros
-      // e a promoção nascia sem prazo — instalação falhava
-      // por arquivo que é só enfeite.
+ // Opcional pendurado NÃO mata a instalação: opcional tem
+ // prazo próprio bem antes do total (reserva p/ backup/
+ // promoção) e essencial também reserva a promoção.
+ // Antes, og/logo pendurados consumiam os 12 s inteiros
+ // e a promoção nascia sem prazo — instalação falhava
+ // por arquivo que é só enfeite.
       const deadlineEssencial = deadline - 3000;
       const deadlineOpcional = deadline - 6000;
       const resultados = await Promise.all(todos.map(async (path, i) => {
@@ -3026,11 +3074,11 @@ self.addEventListener("install", (event) => {
           return erro;
         }
       }));
-      // Sucesso é ter hash, não ser instanceof Error: abort
-      // de opcional pendurado rejeita com DOMException, que
-      // não é Error — classificar por instanceof trataria o
-      // opcional abortado como precacheado e a conferência
-      // do temporário reprovaria a instalação inteira.
+ // Sucesso é ter hash, não ser instanceof Error: abort
+ // de opcional pendurado rejeita com DOMException, que
+ // não é Error — classificar por instanceof trataria o
+ // opcional abortado como precacheado e a conferência
+ // do temporário reprovaria a instalação inteira.
       const erros = resultados.map((r) => r && r.hash ? null
         : (r instanceof Error ? r
           : new Error(String((r && r.message) || r ||
@@ -3055,9 +3103,9 @@ self.addEventListener("install", (event) => {
           falhasOpcionais.join(", ") +
           "); será buscado e cacheado ao ser usado online.");
       }
-      // Temporário exato: só os arquivos que precachearam, sem
-      // entrada extra escondida; hash de cada um p/ conferir a
-      // promoção depois.
+ // Temporário exato: só os arquivos que precachearam, sem
+ // entrada extra escondida; hash de cada um p/ conferir a
+ // promoção depois.
       const esperadasTmp = new Set(todos
         .filter((_, i) => !erros[i])
         .map((path) => new URL(path, self.registration.scope).href));
@@ -3069,9 +3117,9 @@ self.addEventListener("install", (event) => {
       }
       const hashesTmp = await mapaHashes(tmp, chavesTmp,
         deadline, "conferir temporário");
-      // Temporário íntegro = bytes EXATOS que foram validados
-      // na rede, não só auto-consistente: entrada trocada
-      // entre a validação e a promoção reprova aqui.
+ // Temporário íntegro = bytes EXATOS que foram validados
+ // na rede, não só auto-consistente: entrada trocada
+ // entre a validação e a promoção reprova aqui.
       for (const [url, hash] of hashesValidados) {
         if (hashesTmp.get(url) !== hash) {
           throw new Error("precache: temporário diverge do " +
@@ -3081,20 +3129,20 @@ self.addEventListener("install", (event) => {
       if (hashesTmp.size !== hashesValidados.size) {
         throw new Error("precache: temporário sem hash validado");
       }
-      // Backup SÓ do que será substituído, verificado por
-      // assinatura, ANTES de tocar no vivo. Config/slides/
-      // runtime fora do temporário não são lidos nem
-      // hasheados: muitos slides não estouram o prazo da
-      // instalação, config mudando em runtime não reprova a
-      // promoção e o rollback nunca reverte config novo.
-      // Qualquer falha aqui aborta com o vivo intacto (fora
-      // a evicção de excesso declarada abaixo).
+ // Backup SÓ do que será substituído, verificado por
+ // assinatura, ANTES de tocar no vivo. Config/slides/
+ // runtime fora do temporário não são lidos nem
+ // hasheados: muitos slides não estouram o prazo da
+ // instalação, config mudando em runtime não reprova a
+ // promoção e o rollback nunca reverte config novo.
+ // Qualquer falha aqui aborta com o vivo intacto (fora
+ // a evicção de excesso declarada abaixo).
       fase = "backup";
       cache = await executarComPrazo(() => caches.open(CACHE),
         deadline, "abrir cache vivo");
       _cacheVivoExistiu = true;
-      // Quota cheia de slide não impede o shell novo: evicção
-      // barata do excesso não essencial antes de promover.
+ // Quota cheia de slide não impede o shell novo: evicção
+ // barata do excesso não essencial antes de promover.
       await evictarExcessoInstalacao(cache, esperadasTmp, deadline);
       const chavesVivas = await executarComPrazo(() => cache.keys(),
         deadline, "listar cache vivo");
@@ -3111,19 +3159,19 @@ self.addEventListener("install", (event) => {
             throw new Error("backup: entrada do vivo sumiu " + pedido.url);
           }
           if (resposta.status !== 200) {
-            // Cópia inválida não é backup nem volta no
-            // rollback: tratada como ausente (a promoção a
-            // sobrescreve; rollback apaga a chave).
+ // Cópia inválida não é backup nem volta no
+ // rollback: tratada como ausente (a promoção a
+ // sobrescreve; rollback apaga a chave).
             console.warn("SW: cópia substituída com status " +
               resposta.status + " descartada do backup: " +
               pedido.url);
             await cancelarComPrazo(resposta);
             continue;
           }
-          // Bytes lidos uma vez: assinatura da fotografia e
-          // cópia reconstruída na lista branca (Refresh/Vary/
-          // Set-Cookie de versão antiga não atravessa o
-          // backup nem volta no rollback).
+ // Bytes lidos uma vez: assinatura da fotografia e
+ // cópia reconstruída na lista branca (Refresh/Vary/
+ // Set-Cookie de versão antiga não atravessa o
+ // backup nem volta no rollback).
           let bytesVivo;
           try {
             bytesVivo = await bytesDaResposta(resposta,
@@ -3157,8 +3205,8 @@ self.addEventListener("install", (event) => {
           }
         }
       }
-      // Promoção arquivo a arquivo, registrando cada tentativa
-      // p/ o rollback dirigido saber o que restaurar/apagar.
+ // Promoção arquivo a arquivo, registrando cada tentativa
+ // p/ o rollback dirigido saber o que restaurar/apagar.
       fase = "promocao";
       abrirBarreiraPromocao();
       barreiraAberta = true;
@@ -3187,14 +3235,14 @@ self.addEventListener("install", (event) => {
         tentadas.push(pedido);
         await promoverUm(pedido);
       }
-      // Verificação da promoção: só as chaves promovidas,
-      // presentes e íntegras por assinatura. O resto do vivo
-      // (config, slides, runtime) não é hasheado nem exigido:
-      // config/slide mais novo aterrissado durante a promoção
-      // (put em voo da outra instância ou desta) é tolerado e
-      // preservado, nunca reprova a instalação. Chave do
-      // shell divergente (put tardio por cima do promovido) é
-      // re-promovida uma vez e reconferida antes de reprovar.
+ // Verificação da promoção: só as chaves promovidas,
+ // presentes e íntegras por assinatura. O resto do vivo
+ // (config, slides, runtime) não é hasheado nem exigido:
+ // config/slide mais novo aterrissado durante a promoção
+ // (put em voo da outra instância ou desta) é tolerado e
+ // preservado, nunca reprova a instalação. Chave do
+ // shell divergente (put tardio por cima do promovido) é
+ // re-promovida uma vez e reconferida antes de reprovar.
       for (let rodada = 0; rodada < 2; rodada++) {
         const chavesDepois = await executarComPrazo(
           () => cache.keys(), deadline, "listar cache promovido");
@@ -3225,7 +3273,7 @@ self.addEventListener("install", (event) => {
       }
     } catch (erro) {
       if (fase !== "promocao") {
-        // Vivo não foi tocado: só limpa auxiliares e falha.
+ // Vivo não foi tocado: só limpa auxiliares e falha.
         console.error("SW: instalação falhou antes da promoção; " +
           "cache vivo intacto, versão anterior continua.", erro);
         await limparAuxiliares();
@@ -3235,17 +3283,17 @@ self.addEventListener("install", (event) => {
       console.error("SW: promoção do precache falhou; " +
         "restaurando o cache vivo anterior.", erro);
       const limiteRollback = Date.now() + 8000;
-      // Rollback dirigido, só nas chaves tentadas: sobrescrita
-      // volta do backup verificado, acrescentada/inválida é
-      // apagada; config/slides/runtime nem são tocados, então
-      // config novo aterrissado durante a promoção sobrevive
-      // ao rollback. Devolve as chaves que continuam
-      // divergentes depois da verificação por assinatura.
+ // Rollback dirigido, só nas chaves tentadas: sobrescrita
+ // volta do backup verificado, acrescentada/inválida é
+ // apagada; config/slides/runtime nem são tocados, então
+ // config novo aterrissado durante a promoção sobrevive
+ // ao rollback. Devolve as chaves que continuam
+ // divergentes depois da verificação por assinatura.
       const rollbackDirigido = async () => {
         for (const pedido of [...tentadas].reverse()) {
-          // Falha persistente numa chave não aborta o resto:
-          // restaura o que der e a verificação aponta a
-          // divergente p/ o último recurso apagar só ela.
+ // Falha persistente numa chave não aborta o resto:
+ // restaura o que der e a verificação aponta a
+ // divergente p/ o último recurso apagar só ela.
           try {
           if (hashesVivo.has(pedido.url)) {
             await tentarDuas(async () => {
@@ -3315,13 +3363,13 @@ self.addEventListener("install", (event) => {
           erroRollback);
       }
       if (!divergentes || divergentes.length) {
-        // Último recurso SEM apagar o vivo inteiro (config/
-        // runtime ficam): repete o dirigido e, na chave que
-        // continuar divergente, apaga só ela — shell
-        // incompleto degrada offline em vez de misturar
-        // versão. Se nem apagar der, declara no console: a
-        // próxima instalação refaz a promoção e o match
-        // reconfere cada cópia antes de servir.
+ // Último recurso SEM apagar o vivo inteiro (config/
+ // runtime ficam): repete o dirigido e, na chave que
+ // continuar divergente, apaga só ela — shell
+ // incompleto degrada offline em vez de misturar
+ // versão. Se nem apagar der, declara no console: a
+ // próxima instalação refaz a promoção e o match
+ // reconfere cada cópia antes de servir.
         try {
           divergentes = await rollbackDirigido();
           for (const pedido of divergentes) {
@@ -3355,23 +3403,26 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    // Limpeza com prazo total (~8 s), sequencial: operação
-    // pendurada não segura a ativação; o que não limpar agora
-    // é tentado na próxima ativação.
+ // Limpeza com prazo total (~8 s), sequencial: operação
+ // pendurada não segura a ativação; o que não limpar agora
+ // é tentado na próxima ativação.
     const deadline = Date.now() + 8000;
     try {
       const keys = await executarComPrazo(() => caches.keys(),
         deadline, "listar caches");
       if (keys.includes(CACHE)) _cacheVivoExistiu = true;
       for (const k of keys) {
+        const migracao = PREFIXOS_MIGRACAO.some(
+          (p) => k.startsWith(p));
         if (k === CACHE ||
-            !PREFIXOS_CONHECIDOS.some((p) => k.startsWith(p))) {
+            (!migracao &&
+             !PREFIXOS_CONHECIDOS.some((p) => k.startsWith(p)))) {
           continue;
         }
         if (deadline - Date.now() <= 0) break;
         try {
-          // has() antes do open: open CRIARIA de volta cache
-          // antigo que outra instância acabou de apagar.
+ // has antes do open: open CRIARIA de volta cache
+ // antigo que outra instância acabou de apagar.
           const existe = await executarComPrazo(
             () => caches.has(k), deadline, "conferir cache antigo");
           if (!existe) continue;
@@ -3379,13 +3430,19 @@ self.addEventListener("activate", (event) => {
             deadline, "abrir cache antigo");
           const entradas = await executarComPrazo(() => cache.keys(),
             deadline, "listar cache antigo");
-          // Só apaga se as entradas são deste escopo (versão
-          // velha ou estação anterior no mesmo caminho). Outra
-          // estação em outro caminho fica intacta.
+ // Só apaga se as entradas são deste escopo (versão
+ // velha ou estação anterior no mesmo caminho). Outra
+ // estação em outro caminho fica intacta.
           if (!entradas.length) {
-            await executarComPrazo(() => enfileirarApagarCache(k,
-              () => caches.delete(k)),
-              deadline, "apagar cache vazio");
+            // Vazio da própria rádio: apaga (órfão de promoção).
+            // Vazio de migração: mantém — sem entrada deste
+            // escopo não há prova de que é deste endereço, e
+            // cache vazio não guarda dado nenhum.
+            if (!migracao) {
+              await executarComPrazo(() => enfileirarApagarCache(k,
+                () => caches.delete(k)),
+                deadline, "apagar cache vazio");
+            }
             continue;
           }
           const desteEscopo = entradas.some((req) => {
@@ -3471,8 +3528,8 @@ function copiaBasicaOk(rel, res) {
     caminhoFinalConfere(rel, res) && tipoEsperadoOk(rel, res);
 }
 async function matchValidoInterno(rel, pedido, deadline) {
-  // has() antes do open: leitura não recria cache apagado
-  // por outro SW (open criaria um vazio com o nome velho).
+ // has antes do open: leitura não recria cache apagado
+ // por outro SW (open criaria um vazio com o nome velho).
   const existe = await executarComPrazo(() => caches.has(CACHE),
     deadline, "conferir cache");
   if (!existe) return null;
@@ -3484,9 +3541,9 @@ async function matchValidoInterno(rel, pedido, deadline) {
       { ignoreSearch: true, ignoreVary: true }),
     deadline, "cache.match " + rel);
   if (!hit) {
-    // has()->open() pode ter recriado cache apagado no meio
-    // (órfão vazio com nome velho): limpa se continua vazio
-    // e esta instância não é a ativa.
+ // has->open pode ter recriado cache apagado no meio
+ // (órfão vazio com nome velho): limpa se continua vazio
+ // e esta instância não é a ativa.
     try {
       const chaves = await executarComPrazo(() => cache.keys(),
         deadline, "listar cache");
@@ -3501,8 +3558,8 @@ async function matchValidoInterno(rel, pedido, deadline) {
   const corpoHit = copiaBasicaOk(rel, hit)
     ? await corpoValido(rel, hit) : false;
   if (corpoHit && !corpoHit.grande) {
-    // Uso conta p/ a ordem de evicção do runtime (LRU
-    // aproximado): slide exibido não é o próximo a sair.
+ // Uso conta p/ a ordem de evicção do runtime (LRU
+ // aproximado): slide exibido não é o próximo a sair.
     if (_runtimeSemeado && ehEvictavelRuntime(rel)) {
       const chave = urlChaveFila(pedido);
       if (_runtimeTamanhos.has(chave)) {
@@ -3513,11 +3570,11 @@ async function matchValidoInterno(rel, pedido, deadline) {
     return respostaDosBytes(hit, corpoHit.bytes);
   }
   console.warn("SW: cópia em cache inválida (status/tipo/corpo) descartada: " + rel);
-  // Delete condicional na fila da chave: na execução, relê e
-  // reconfere — cópia boa gravada depois deste match (put que
-  // estava na fila à frente, ou que aterrissou no meio) nunca
-  // é apagada por este delete tardio. Só apaga se o que está
-  // lá continua inválido.
+ // Delete condicional na fila da chave: na execução, relê e
+ // reconfere — cópia boa gravada depois deste match (put que
+ // estava na fila à frente, ou que aterrissou no meio) nunca
+ // é apagada por este delete tardio. Só apaga se o que está
+ // lá continua inválido.
   await executarComPrazo(() => enfileirarMutacao(CACHE,
     urlChaveFila(pedido), async () => {
       const atual = await cache.match(pedido,
@@ -3534,10 +3591,10 @@ async function matchValidoInterno(rel, pedido, deadline) {
   return null;
 }
 async function matchValido(rel, pedido) {
-  // Prazo próprio total: open/match/delete/corpo pendurados
-  // não travam o fallback além do prazo (timeout = sem cópia
-  // boa). O delete condicional segue na fila da chave depois
-  // do prazo e só apaga se a cópia continuar inválida.
+ // Prazo próprio total: open/match/delete/corpo pendurados
+ // não travam o fallback além do prazo (timeout = sem cópia
+ // boa). O delete condicional segue na fila da chave depois
+ // do prazo e só apaga se a cópia continuar inválida.
   try {
     return await comPrazo(
       matchValidoInterno(rel, pedido, Date.now() + 2000),
@@ -3576,7 +3633,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.destination === "audio" || req.destination === "video") return;
-  // Título da música nunca vai para o cache (velho disfarçado).
+ // Título da música nunca vai para o cache (velho disfarçado).
   if (url.pathname.endsWith("/status-json.xsl") || url.pathname.endsWith("/7.html")) return;
   const relBruto = relDoEscopo(url);
   if (relBruto === null) return;
@@ -3584,8 +3641,8 @@ self.addEventListener("fetch", (event) => {
   const doApp = ehArquivoDoApp(rel);
   const navegacao = req.mode === "navigate";
   if (!doApp) {
-    // Rota desconhecida: só navegação sem cara de arquivo recebe
-    // tratamento (shell offline). O resto passa direto para a rede.
+ // Rota desconhecida: só navegação sem cara de arquivo recebe
+ // tratamento (shell offline). O resto passa direto para a rede.
     if (!navegacao) return;
     const ultimoTrecho = rel.split("/").pop() || "";
     if (/\.[a-z0-9]{1,10}$/.test(ultimoTrecho) &&
@@ -3596,24 +3653,24 @@ self.addEventListener("fetch", (event) => {
     const seqConteudo = proximaSeqConteudo();
     const epocaBarreira = capturarEpocaBarreira();
     const ehConfig = rel === "config.js";
-    // config.js: prazo de 15 s SEMPRE, mesmo com cópia em cache
-    // (cópia velha só entra offline ou após o timeout de 15 s,
-    // nunca por lentidão dentro do prazo). Shell: 4 s.
+ // config.js: prazo de 15 s SEMPRE, mesmo com cópia em cache
+ // (cópia velha só entra offline ou após o timeout de 15 s,
+ // nunca por lentidão dentro do prazo). Shell: 4 s.
     const prazoMs = ehConfig ? 15000 : (!doApp ? 10000 : 4000);
     const controller = "AbortController" in self
       ? new AbortController() : null;
     const timer = controller
       ? setTimeout(() => controller.abort(), prazoMs) : null;
-    // Fotografia da entrada ANTES da rede (config/slide/logo
-    // fora do precache): put segurado pela barreira compara
-    // contra o que havia no início do fetch — fotografia
-    // tirada depois, já com config mais novo aterrissado,
-    // fazia o put velho sobrescrever o novo. AGUARDA a
-    // fotografia (config, slide e logo) antes de buscar:
-    // só disparar a leitura deixava o match capturar a
-    // gravação nova como "antes". Fotografia que não fecha
-    // no prazo vira FOTO_DESCONHECIDA e o put não grava —
-    // nunca descarta a fotografia e sobrescreve no escuro.
+ // Fotografia da entrada ANTES da rede (config/slide/logo
+ // fora do precache): put segurado pela barreira compara
+ // contra o que havia no início do fetch — fotografia
+ // tirada depois, já com config mais novo aterrissado,
+ // fazia o put velho sobrescrever o novo. AGUARDA a
+ // fotografia (config, slide e logo) antes de buscar:
+ // só disparar a leitura deixava o match capturar a
+ // gravação nova como "antes". Fotografia que não fecha
+ // no prazo vira FOTO_DESCONHECIDA e o put não grava —
+ // nunca descarta a fotografia e sobrescreve no escuro.
     const chaveFotoInicio = url.origin + url.pathname;
     let promessaFotoInicio = null;
     let assinaturaFotoInicio;
@@ -3623,24 +3680,24 @@ self.addEventListener("fetch", (event) => {
         fotografiaEntrada(chaveFotoInicio), 6000,
         "fotografar entrada")
         .catch(() => FOTO_DESCONHECIDA);
-      // Fotografia lenta pode ter capturado gravação mais
-      // nova de outra instância como se fosse o "antes"
-      // (match executado depois da escrita): acima de 2 s
-      // ela não prova a ordem — put não grava desta vez.
+ // Fotografia lenta pode ter capturado gravação mais
+ // nova de outra instância como se fosse o "antes"
+ // (match executado depois da escrita): acima de 2 s
+ // ela não prova a ordem — put não grava desta vez.
       if (Date.now() - inicioFoto > 2000) {
         assinaturaFotoInicio = FOTO_DESCONHECIDA;
       }
     }
     try {
-      // redirect:"follow" sempre: o pedido herdado pode vir
-      // com redirect manual (navegação) e devolver
-      // opaqueredirect (status 0, URL vazia), que não dá para
-      // conferir nem entregar. Se copiar o pedido com follow
-      // for recusado, busca pela URL com os mesmos headers.
+ // redirect:"follow" sempre: o pedido herdado pode vir
+ // com redirect manual (navegação) e devolver
+ // opaqueredirect (status 0, URL vazia), que não dá para
+ // conferir nem entregar. Se copiar o pedido com follow
+ // for recusado, busca pela URL com os mesmos headers.
       const opcoesRede = { redirect: "follow" };
       if (controller) opcoesRede.signal = controller.signal;
-      // config.js: sempre da rede, nunca do cache HTTP velho
-      // (offline, o fallback abaixo serve o cache desta estação).
+ // config.js: sempre da rede, nunca do cache HTTP velho
+ // (offline, o fallback abaixo serve o cache desta estação).
       if (ehConfig) opcoesRede.cache = "no-store";
       let pedidoRede;
       try {
@@ -3653,11 +3710,11 @@ self.addEventListener("fetch", (event) => {
       if ((doApp || navegacao) &&
           (res.type === "opaqueredirect" || res.type === "opaque" ||
            res.status === 0 || !destinoFinalOk(res))) {
-        // Redirect p/ outra origem/http/credencial/host local,
-        // ou opaco sem URL conferível: corpo de fora não é
-        // entregue nem cacheado sob a chave da própria origem
-        // (config e navegação inclusive): cópia boa do cache
-        // (shell, na navegação) ou 504 honesto.
+ // Redirect p/ outra origem/http/credencial/host local,
+ // ou opaco sem URL conferível: corpo de fora não é
+ // entregue nem cacheado sob a chave da própria origem
+ // (config e navegação inclusive): cópia boa do cache
+ // (shell, na navegação) ou 504 honesto.
         console.warn("SW: redirect para fora da própria origem recusado: " + rel);
         await cancelarComPrazo(res);
         const copiaBoa = doApp
@@ -3673,63 +3730,63 @@ self.addEventListener("fetch", (event) => {
         corpo = tipoEsperadoOk(rel, res)
           ? await corpoValido(rel, res) : false;
         if (corpo && corpo.grande) {
-          // Grande só acima do teto absoluto de runtime
-          // (16 MB) — na prática corpoValido já recusa acima
-          // disso; config/imagem válidos até 16 MB cacheiam
-          // em runtime abaixo, offline não fica velho.
+ // Grande só acima do teto absoluto de runtime
+ // (16 MB) — na prática corpoValido já recusa acima
+ // disso; config/imagem válidos até 16 MB cacheiam
+ // em runtime abaixo, offline não fica velho.
           return respostaDosBytes(res, corpo.bytes);
         }
         if (corpo && !caminhoFinalConfere(rel, res)) {
-          // Redirect mesma origem, outro caminho: entrega o
-          // que o servidor mandou, sem gravar sob a chave do
-          // caminho pedido.
+ // Redirect mesma origem, outro caminho: entrega o
+ // que o servidor mandou, sem gravar sob a chave do
+ // caminho pedido.
           console.warn("SW: redirect para outro caminho da mesma origem, sem cachear: " + rel);
           return respostaDosBytes(res, corpo.bytes);
         }
         if (corpo) {
-          // Grava sem atrasar a exibição: responde já, put segue
-          // em waitUntil (inclusive o config, só após sucesso).
+ // Grava sem atrasar a exibição: responde já, put segue
+ // em waitUntil (inclusive o config, só após sucesso).
           try {
-            // URL com query nunca grava na chave limpa (variante
-            // ?preview=1 não envenena o config/app do cache).
+ // URL com query nunca grava na chave limpa (variante
+ // ?preview=1 não envenena o config/app do cache).
             if (url.search) throw new Error("query");
-            // Cópia nova a cada tentativa: put que falha na
-            // quota pode ter consumido o corpo da anterior.
+ // Cópia nova a cada tentativa: put que falha na
+ // quota pode ter consumido o corpo da anterior.
             const novaCopia = () => respostaDosBytes(res, corpo.bytes);
             const chaveGravacao = url.origin + url.pathname;
             const tamGravacao = corpo.bytes.length;
-            // Fotografia da entrada ao começar a esperar a
-            // barreira: se outra instância gravar config/slide
-            // mais novo durante a espera, o put segurado (mais
-            // velho) não sobrescreve — preserva o mais novo.
+ // Fotografia da entrada ao começar a esperar a
+ // barreira: se outra instância gravar config/slide
+ // mais novo durante a espera, o put segurado (mais
+ // velho) não sobrescreve — preserva o mais novo.
             let assinaturaAntesBarreira = assinaturaFotoInicio;
             let promessaFotografia = promessaFotoInicio;
-            // Na fila da chave, com sequência do início do
-            // fetch: put antigo enfileirado depois de um novo
-            // não sobrescreve. Arquivo do precache anterior à
-            // barreira de promoção é descartado (o temporário
-            // manda); config/slide/logo próprio é SEGURADO
-            // durante a barreira e reaplicado depois, sem
-            // derrubar a instalação nem perder o config novo.
-            // A operação reconfere na execução: outra
-            // instância assumiu ou o cache foi apagado depois
-            // que ele já existiu => não grava e NÃO recria
-            // (caches.has antes do open, que criaria). Depois
-            // do put, se outra instância assumiu no meio e o
-            // cache renasceu só com esta entrada, apaga o
-            // órfão. Resíduo da plataforma: sem sinal de outra
-            // instância (estado desconhecido) e com o cache
-            // apagado exatamente durante o put, o órfão de uma
-            // entrada é indistinguível de cache legítimo só
-            // com config — a próxima ativação limpa o nome
-            // velho. Prazo de 12 s p/ o waitUntil; a fila segue
-            // a operação real depois dele.
+ // Na fila da chave, com sequência do início do
+ // fetch: put antigo enfileirado depois de um novo
+ // não sobrescreve. Arquivo do precache anterior à
+ // barreira de promoção é descartado (o temporário
+ // manda); config/slide/logo próprio é SEGURADO
+ // durante a barreira e reaplicado depois, sem
+ // derrubar a instalação nem perder o config novo.
+ // A operação reconfere na execução: outra
+ // instância assumiu ou o cache foi apagado depois
+ // que ele já existiu => não grava e NÃO recria
+ // (caches.has antes do open, que criaria). Depois
+ // do put, se outra instância assumiu no meio e o
+ // cache renasceu só com esta entrada, apaga o
+ // órfão. Resíduo da plataforma: sem sinal de outra
+ // instância (estado desconhecido) e com o cache
+ // apagado exatamente durante o put, o órfão de uma
+ // entrada é indistinguível de cache legítimo só
+ // com config — a próxima ativação limpa o nome
+ // velho. Prazo de 12 s p/ o waitUntil; a fila segue
+ // a operação real depois dele.
             if (!RELS_PRECACHE.has(rel) && _barreiraAtiva &&
                 !promessaFotografia &&
                 assinaturaAntesBarreira === undefined &&
                 !ehConfig) {
-              // Sem fotografia do início (ex.: query): tira
-              // agora, antes de esperar a barreira.
+ // Sem fotografia do início (ex.: query): tira
+ // agora, antes de esperar a barreira.
               promessaFotografia =
                 fotografiaEntrada(chaveGravacao);
             }
@@ -3740,11 +3797,11 @@ self.addEventListener("fetch", (event) => {
                   if (estado === "outro") return false;
                   const existia = await caches.has(CACHE);
                   if (!existia && estado !== "ativo") {
-                    // Apagado (ou nunca criado nesta instância)
-                    // e esta instância não é a ativa: não cria
-                    // órfão — instalação/ativação criam o vivo;
-                    // put tardio de instância velha/desconhecida
-                    // não renasce nome apagado.
+ // Apagado (ou nunca criado nesta instância)
+ // e esta instância não é a ativa: não cria
+ // órfão — instalação/ativação criam o vivo;
+ // put tardio de instância velha/desconhecida
+ // não renasce nome apagado.
                     return false;
                   }
                   if (existia) _cacheVivoExistiu = true;
@@ -3761,19 +3818,19 @@ self.addEventListener("fetch", (event) => {
                       return false; // mais novo aterrissou
                     }
                   }
-                  // Estado reconferido logo antes do put: outra
-                  // instância assumiu durante as esperas acima
-                  // (has/open/fotografia) não é atropelada nem
-                  // tem o cache apagado recriado por este put.
+ // Estado reconferido logo antes do put: outra
+ // instância assumiu durante as esperas acima
+ // (has/open/fotografia) não é atropelada nem
+ // tem o cache apagado recriado por este put.
                   if (estadoAtivo() === "outro") return false;
                   try {
                     await cache.put(new Request(chaveGravacao),
                       novaCopia());
                   } catch (erroPut) {
-                    // Quota cheia de slide: evicta o excesso e
-                    // tenta uma vez — inclusive put ESSENCIAL
-                    // (config/shell): slide acumulado não pode
-                    // impedir o config de atualizar no cache.
+ // Quota cheia de slide: evicta o excesso e
+ // tenta uma vez — inclusive put ESSENCIAL
+ // (config/shell): slide acumulado não pode
+ // impedir o config de atualizar no cache.
                     if (!erroPut ||
                         (erroPut.name !== "QuotaExceededError" &&
                          erroPut.code !== 22)) {
@@ -3786,22 +3843,22 @@ self.addEventListener("fetch", (event) => {
                   }
                   _cacheVivoExistiu = true;
                   if (estadoAtivo() === "outro") {
-                    // Outra instância assumiu durante o put:
-                    // remove SÓ esta chave se ela continua
-                    // sendo os bytes que acabamos de gravar
-                    // (config+slide tardios não viram órfão de
-                    // 2 entradas; gravação mais nova da mesma
-                    // chave, de outra instância, fica).
+ // Outra instância assumiu durante o put:
+ // remove SÓ esta chave se ela continua
+ // sendo os bytes que acabamos de gravar
+ // (config+slide tardios não viram órfão de
+ // 2 entradas; gravação mais nova da mesma
+ // chave, de outra instância, fica).
                     const gravada = await assinaturaBytes(200,
                       tipoConteudo(res), corpo.bytes);
-                    // Conferência colada no delete (match direto
-                    // neste cache, sem has/open no meio): só
-                    // apaga se os bytes continuam os nossos.
-                    // Resíduo da plataforma: a Cache API não
-                    // tem delete condicional atômico — gravação
-                    // de outra instância exatamente entre esta
-                    // conferência e o delete ainda pode sair
-                    // junto; o próximo fetch da chave regrava.
+ // Conferência colada no delete (match direto
+ // neste cache, sem has/open no meio): só
+ // apaga se os bytes continuam os nossos.
+ // Resíduo da plataforma: a Cache API não
+ // tem delete condicional atômico — gravação
+ // de outra instância exatamente entre esta
+ // conferência e o delete ainda pode sair
+ // junto; o próximo fetch da chave regrava.
                     let agora = FOTO_DESCONHECIDA;
                     try {
                       const atual = await cache.match(
@@ -3881,9 +3938,9 @@ self.addEventListener("fetch", (event) => {
         } else {
           console.warn("SW: 200 inválido (content-type/corpo) não cacheado: " +
             rel + " (" + (tipoConteudo(res) || "sem content-type") + ")");
-          // Corpo não validado nunca é entregue à página (pode
-          // estar pendurado/disfarçado): cópia boa ou 504 honesto.
-          // Config nunca serve velho com a rede respondendo.
+ // Corpo não validado nunca é entregue à página (pode
+ // estar pendurado/disfarçado): cópia boa ou 504 honesto.
+ // Config nunca serve velho com a rede respondendo.
           if (!ehConfig) {
             const copiaBoa = await matchValido(rel, req);
             if (copiaBoa) return copiaBoa;
@@ -3900,35 +3957,35 @@ self.addEventListener("fetch", (event) => {
       }
       if (doApp && res.status !== 200) {
         await cancelarComPrazo(res);
-        // 5xx transitório do shell com cópia boa: serve a cópia
-        // (o app não quebra por erro momentâneo do servidor).
-        // config.js é a exceção: erro HTTP explícito NÃO serve
-        // cópia velha, devolve o erro. 404 continua honesto.
-        // Status fora de 200-599 (600/999) também NÃO serve
-        // cópia velha nem no shell: é erro explícito quebrado,
-        // devolve 502 — o construtor com 600 lançava e o
-        // catch servia o velho mascarando o erro.
+ // 5xx transitório do shell com cópia boa: serve a cópia
+ // (o app não quebra por erro momentâneo do servidor).
+ // config.js é a exceção: erro HTTP explícito NÃO serve
+ // cópia velha, devolve o erro. 404 continua honesto.
+ // Status fora de 200-599 (600/999) também NÃO serve
+ // cópia velha nem no shell: é erro explícito quebrado,
+ // devolve 502 — o construtor com 600 lançava e o
+ // catch servia o velho mascarando o erro.
         if (!ehConfig && res.status >= 500 &&
             res.status <= 599) {
           const copiaBoa = await matchValido(rel, req);
           if (copiaBoa) return copiaBoa;
         }
-        // Corpo null sempre: status sem corpo (204/205/304)
-        // com corpo "" lançava no construtor e caía no catch,
-        // servindo cópia velha do config — erro HTTP explícito
-        // devolve o status (saneado), nunca o velho.
+ // Corpo null sempre: status sem corpo (204/205/304)
+ // com corpo "" lançava no construtor e caía no catch,
+ // servindo cópia velha do config — erro HTTP explícito
+ // devolve o status (saneado), nunca o velho.
         return new Response(null, {
           status: statusSeguro(res.status),
           statusText: statusTextSeguro(res.statusText) });
       }
-      // Rota desconhecida (navegação): headers na lista
-      // branca, nunca a resposta original com Refresh/
-      // Clear-Site-Data/Set-Cookie/Location/Vary.
+ // Rota desconhecida (navegação): headers na lista
+ // branca, nunca a resposta original com Refresh/
+ // Clear-Site-Data/Set-Cookie/Location/Vary.
       return respostaRotaDesconhecida(res);
     } catch (_) {
-      // Falha real de rede ou timeout em qualquer fase (headers
-      // ou corpo pendurado, config inclusive): só o cache DESTA
-      // estação, ignorando ?v= para não prender variante velha.
+ // Falha real de rede ou timeout em qualquer fase (headers
+ // ou corpo pendurado, config inclusive): só o cache DESTA
+ // estação, ignorando ?v= para não prender variante velha.
       if (doApp) {
         const hit = await matchValido(rel, req);
         if (hit) return hit;

@@ -1,4 +1,4 @@
-MORIÁ FM 99,5 — PÁGINA PARA OUVIR E INSTALAR NO CELULAR
+TEC WEB RÁDIO v1.01 — PÁGINA PARA OUVIR E INSTALAR NO CELULAR
 Manual completo de uso e configuração: MANUAL.txt
 ========================================================
 
@@ -13,24 +13,26 @@ COLOCAR A LOGO, O SITE E AS REDES SOCIAIS
 -----------------------------------------
 1. LOGO DA PÁGINA: substitua o arquivo logo/logo.png (PNG) pela
    logo da rádio. Pode ser retangular (deitada) ou quadrada: a
-   página ajusta sem cortar, numa caixa branca. Logo por link
+   página ajusta sem cortar. Logo por link
    https:// não é aceita: precisa ser o arquivo logo/logo.png.
 2. ÍCONE DO APLICATIVO INSTALADO: fica na pasta icons/ (inclui favicon-64.png). Para trocar,
    substitua os arquivos mantendo nomes e tamanhos (192x192, 512x512,
    maskable 512x512, apple 180x180, favicon-64.png 64x64) — ou mande a logo para o Muse
    gerar os ícones prontos.
-3. SITE E REDES: o site oficial já está no config.js
-   (site: "https://moriafm.net.br/") e é o destino do clique na
-   logo. Cole os links https:// de instagram, facebook, youtube
-   e tiktok quando tiver.
-   Campo vazio = ícone escondido. Link que não começa com https://
-   também fica escondido.
-4. WHATSAPP: no config.js, campo whatsapp, só números com DDI e DDD.
-   Exemplo: whatsapp: "5583999999999",
-   Isso liga o ícone do WhatsApp e o botão "Pedir música no WhatsApp".
-5. ATENÇÃO: o repositório do GitHub é público. O link do stream e o
-   número de WhatsApp colocados no config.js ficam visíveis para
-   qualquer pessoa que abrir o repositório. Nunca coloque senha ali.
+3. SITE E REDES: site, Instagram e YouTube já estão
+   preenchidos no config.js como o dono deixou — clicar
+   na logo abre o site oficial e os ícones das redes
+   preenchidas aparecem. Confira se são os perfis
+   certos da rádio. Campo vazio = ícone escondido.
+4. WHATSAPP: já preenchido no config.js (só números
+   com DDI e DDD), ligando o ícone e as opções do menu
+   "Participe" (mandar um áudio e pedir música). As
+   opções você edita na aba Participe do editor.
+5. ATENÇÃO: o repositório do GitHub é público. O token PÚBLICO
+   do player Caster.fm e o número de WhatsApp colocados no
+   config.js ficam visíveis para qualquer pessoa — o token do
+   player é público por desenho e não é senha. Nunca coloque
+   senha do painel ali.
 
 SLIDES DE FOTOS, TEXTOS E COMERCIAIS DE ANUNCIANTES
 ---------------------------------------------------
@@ -38,55 +40,135 @@ A área de slides fica abaixo da faixa hora/data/temperatura e passa sozinha,
 com setas, pontinhos, arrastar no celular e botão "Pausar slides".
 1. Coloque as fotos dos comerciais na pasta slides/.
    Tamanho ideal: 1200x628 — a arte aparece INTEIRA (a caixa
-   total não é exatamente essa proporção: legenda fica em
-   faixa abaixo da foto, não sobre ela, e tela baixa tem
-   teto de altura). Outro tamanho aparece inteiro com fundo
+   total não é exatamente essa proporção: caixa de altura
+   fixa, legenda em faixa EM CIMA da foto e tela baixa
+   compacta a caixa). Outro tamanho aparece inteiro com fundo
    nas laterais e/ou em cima/embaixo.
    Formato: PNG ou JPG (WebP o editor não aceita; converta).
 2. No config.js, na lista slides, cada bloco é um slide:
    imagem: "slides/nome-da-foto.png",  (ou "" p/ slide só de texto)
+   alt: "Texto alternativo da foto",
    titulo: "Nome do anunciante",
    texto: "Promoção, endereço, telefone...",
    link: "https://site-ou-whatsapp-do-anunciante",
    segundos: 6
-   Clicar no slide abre o link em nova aba. Link vazio ou sem
-   https:// = slide sem clique.
+   Clicar no slide abre o link em nova aba. Link também pode
+   ser tel:+55DDDnumero brasileiro válido (faz ligação).
+   Slide tel: com Texto vazio NÃO mostra legenda automática
+   "Ligue: número": a legenda é só o que você escreveu.
+   Quer o número na legenda? No editor, aba Tela/Textos,
+   campo "Slide tel: legenda se Texto vazio", escreva
+   Ligue: {numero} e aplique. Não quer? Deixe vazio (padrão)
+   ou apague o campo e aplique. Texto do slide preenchido
+   sempre vence. Link vazio/inválido = slide sem clique.
 3. Slide só de texto: imagem: "" e preencha titulo e texto.
 4. Para adicionar, copie um bloco inteiro e troque os dados.
    Para tirar, apague o bloco. slides: [] esconde a área inteira.
-5. Os dois slides de exemplo e o slide de texto que já vêm no
-   pacote são só exemplos: troque pelos comerciais de verdade
-   antes de divulgar.
+   Máximo de 30 slides no editor; no app só os 1.000
+   primeiros da lista são examinados (o resto é ignorado
+   com aviso no console) p/ lista gigante não congelar a
+   abertura.
+5. Os slides de exemplo (exemplo-anuncie, exemplo-
+   programacao) e o slide só de texto estão ATIVOS na
+   lista entregue: troque pelos comerciais de verdade
+   antes de divulgar. Os slides zap/cidade/ligar são
+   os do dono.
+
+
+PROGRAMAÇÃO DA SEMANA (pasta programacao/)
+------------------------------------------
+Um arquivo .txt por dia (domingo.txt ... sabado.txt), um
+programa por linha:
+  08:00-09:00 | Nome do programa | Nome do locutor
+No pacote a grade vem como o dono deixou: Forrozão
+00:00-11:00 e Bregão 12:00-23:00 todos os dias; a
+faixa "No ar agora/A seguir" anuncia conforme o
+horário. Confira a grade real antes de divulgar.
+Edite os .txt na mão (UTF-8); o editor valida ao aplicar e
+barra linha inválida nomeando arquivo e linha. Pasta
+apagada é recriada vazia ao aplicar, com aviso. Horário é
+sempre o da rádio (America/Recife).
+
+EDITAR AS OPÇÕES DO PARTICIPE (editor)
+--------------------------------------
+1. Abra o Editar_App.pyw e vá na aba "Participe".
+2. Toque numa opção da lista para editar o Rótulo (nome
+   no menu) e a Mensagem (abre pronta no WhatsApp;
+   {nome} vira o nome da rádio).
+3. "＋ NOVA OPÇÃO" adiciona (máximo 12); "Remover" tira
+   a selecionada; "Subir"/"Descer" mudam a ordem.
+4. Editar NÃO grava: confira em "Atualizar prévia" e só
+   então SÓ APLICAR (ou APLICAR e gerar zip p/ publicar).
+   Opção com rótulo/mensagem vazios barra o aplicar
+   nomeando a opção. Lista vazia pode: o botão Participe
+   continua visível avisando que não há opções.
+DESLIGAR SOZINHO: no app, menu "Desligar" ao lado do
+Participe/Programação (15/30/60 min ou agora). Ao
+vencer o som para e aparece "Ligar o player", que monta
+um player novo; religar sem internet mostra o botão de
+reserva e, voltando a internet, o app tenta de novo.
+
+VERSÃO v1.01 (cache tec-v2): correção da v1.00 — o
+service worker apaga o cache órfão da Ipueira FM
+(ipueira-fm-*) se ele estiver neste mesmo endereço
+(só limpeza, nunca serve o conteúdo dela) e o
+feature_code do clima é código exato (sem trim/upper).
+PESOS: zip do projeto 6.011.600 bytes; publicação do
+editor 5.862.954 bytes (26 arquivos, 6.135.637 bytes
+somados); precache no aparelho 2.811.041 bytes.
+LINKS COM RASTREIO PENDENTES (não alterados; limpar
+pelo editor): instagram com dmpr= e os dois slides
+"Limoeiro-PE" com busca do Google com sxsrf=.
+NÃO extraia zip novo por cima sem guardar o
+config.js editado (WhatsApp/redes/slides se perdem):
+guarde uma cópia, extraia, abra o editor e copie os
+valores guardados.
 
 CORES DO APP
 ------------
 No config.js, bloco cores: mude os códigos #RRGGBB de fundo,
 destaque e textos. Exemplos prontos no MANUAL.txt.
 
-STREAM
-------
-- Já está colocado no config.js:
-  streamUrl: "https://s03.taaqui.org:9112/live",
-- Se um dia mudar, troque só o endereço entre as aspas dessa linha.
-- O link PRECISA começar com https://. Stream só http:// é bloqueado
-  pelo navegador na página segura.
-- MÚSICA EM EXECUÇÃO: a página procura sozinha no servidor do
-  stream (Icecast/Shoutcast), só com mount confirmado (fonte
-  única só depois que o som toca e da mesma origem do
-  stream; Shoutcast só com sid maior que zero; redirect do
-  título para outra origem/http é recusado). Se o painel
-  der um endereço próprio,
-  cole em musicaAtualUrl. Sem título de verdade, a caixa fica
-  escondida, sem inventar música.
+PLAYER OFICIAL CASTER.FM
+-----------------------
+- No plano gratuito só o player próprio do Caster.fm pode
+  tocar: esta página usa o player oficial embutido deles
+  (widget), sem link direto de stream e sem autoplay —
+  o ouvinte toca no PLAY do player.
+- No config.js, bloco caster: publicToken (token público
+  do "Get embed code", não é senha), theme light/dark e
+  color com 6 dígitos hex sem # (entregue: light/6C2BDD).
+  Troque pelo editor (aba Rádio) e APLICAR/republicar.
+- O player precisa de internet e nunca fica no cache.
+  Se não carregar, aparece o botão "Ouvir no player
+  oficial" para https://tecwebradio.ismyradio.com/player.
 - HORA/DATA/TEMPERATURA: faixa abaixo da logo com hora certa,
-  calendário e temperatura de Escada-PE (Open-Meteo, sem chave).
+  calendário e temperatura da Cidade preenchida (hoje
+  Limoeiro-PE). QUEM MANDA NO CLIMA É O NOME DA
+  CIDADE: a UF desempata cidades com o mesmo nome em
+  estados diferentes e, dentro do estado, a sede do
+  município vence povoados homônimos mesmo sem
+  população deles (Limoeiro-PE tem 2 povoados assim:
+  a faixa mostra a temperatura da sede, "em
+  Limoeiro-PE"). Empate real entre sedes principais
+  não rotula. UF que não existe, tipo "Limoeiro -
+  XX", o editor avisa ao aplicar. latitude/
+  longitude são só reserva opcional, se a cidade não
+  for achada ou se a consulta de temperatura dela
+  falhar — e temperatura da reserva aparece SEM o
+  nome da cidade (pode ser reserva velha, de outra
+  cidade); sem cidade achada e sem reserva (ou sem
+  internet), a temperatura some sem inventar. As
+  coordenadas achadas ficam guardadas no aparelho por
+  24 h (residual: quem tem acesso ao aparelho pode
+  forjar esse registro; apagar os dados do site limpa).
   Ligue/desligue em mostrarRelogio/mostrarTemperatura no config.js.
 
 PUBLICAR GRÁTIS NO GITHUB PAGES
 -------------------------------
 1. Crie uma conta gratuita em github.com (se ainda não tiver).
 2. Clique em + (canto superior direito) > New repository.
-3. Nome do repositório: moriafm995
+3. Nome do repositório: tecwebradio
    (esse nome vira o final do endereço; pode usar outro, sem espaços
    e sem acentos).
 4. Deixe como Public e clique em Create repository.
@@ -97,7 +179,11 @@ PUBLICAR GRÁTIS NO GITHUB PAGES
    manifest.webmanifest, sw.js, og.png, icons/icon-192.png,
    icons/icon-512.png, icons/maskable-512.png,
    icons/apple-touch-icon.png, icons/favicon-64.png,
-   logo/logo.png e a foto de cada slide citada no config.js
+   programacao/domingo.txt, programacao/segunda.txt,
+   programacao/terca.txt, programacao/quarta.txt,
+   programacao/quinta.txt, programacao/sexta.txt,
+   programacao/sabado.txt, logo/logo.png e a foto de cada
+   slide citada no config.js
    (slides/<nome-da-foto>). NÃO arraste as pastas icons, logo
    e slides: dentro delas ficam LEIA-ME.txt e backups
    (.bak-...) de imagem com EXIF/GPS, que não podem ser
@@ -110,7 +196,7 @@ PUBLICAR GRÁTIS NO GITHUB PAGES
    Branch: main, pasta: / (root). Clique em Save.
 10. Aguarde 1 a 2 minutos e recarregue a página de Settings > Pages.
     O endereço aparece no topo, parecido com:
-    https://seu-usuario.github.io/moriafm995/
+    https://seu-usuario.github.io/tecwebradio/
 
 11. ENDEREÇO PÚBLICO (prévia do WhatsApp): copie esse endereço,
     abra o Editar_App.pyw, cole em "Endereço público do app",
@@ -122,13 +208,13 @@ PUBLICAR GRÁTIS NO GITHUB PAGES
 TESTAR ANTES DE DIVULGAR
 ------------------------
 1. Abra o endereço no celular (Android e, se possível, iPhone).
-2. Toque em play e confirme que o som sai. A linha de status abaixo
-   do botão mostra "Você está ouvindo..." só com o áudio tocando.
+2. Toque no PLAY do player oficial do Caster.fm e confirme
+   que o som sai e a faixa aparece no próprio player.
 3. Toque em "Instalar o app". No Android/Chrome, a instalação pode
    abrir direto; se não abrir, a página mostra o caminho pelo menu
    do navegador. No iPhone: Compartilhar > Adicionar à Tela de Início.
-4. Confira os ícones das redes, o botão de mudo, o volume e o
-   "Compartilhar no WhatsApp".
+4. Confira os ícones das redes, o volume no player oficial
+   e o "Compartilhar no WhatsApp".
 5. Se algo estiver errado no config.js, corrija no GitHub (clique no
    arquivo > lápis de editar > Commit changes). A página busca a
    versão nova primeiro; o config.js espera a rede por até
@@ -139,30 +225,38 @@ TESTAR ANTES DE DIVULGAR
 
 O QUE ESTA PÁGINA FAZ
 ---------------------
-- Logo da rádio em caixa branca (nome e slogan já estão na logo);
-  clicar na logo abre o site oficial https://moriafm.net.br/
-- Faixa com hora certa ao vivo, data e temperatura de Escada-PE.
+- Logo da rádio (nome e slogan já estão na logo);
+  clicar na logo abre o site oficial
+  https://tecwebradio.ismyradio.com/ em nova aba.
+- Faixa com hora certa ao vivo, data e temperatura da
+  Cidade preenchida (hoje Limoeiro-PE), pelo nome dela.
 - Área de slides de fotos/textos/comerciais, passando sozinha,
   com setas, pontinhos, arrastar e pausar.
-- "Tocando agora" procura o título sozinha no servidor do stream
-  e só aparece com música de verdade.
-- Play/pausa, botão de mudo (mute) e controle de volume.
-  No iPhone/iPad o Safari ignora o volume da página: lá fica só o
-  botão de mudo e os botões físicos do aparelho.
-- Reconecta sozinha se cair (até 8 seguidas, teto 24 por play).
-- Desligar sozinho em 15, 30 ou 60 minutos.
+- Player oficial embutido do Caster.fm COMPLETO (PLAY,
+  pausa, volume e faixa são dele; sem autoplay): no celular
+  estreito ele é escalado para o layout completo mostrar o
+  slider de volume ao lado do PLAY — confira arrastando o
+  volume. Se não carregar ou ficar pequeno, botão de
+  reserva para o pop-up oficial em tamanho cheio.
 - Botão "Instalar o app", com instrução se o
   navegador não oferecer a instalação direta.
 - "Compartilhar no WhatsApp" e "Copiar link".
 - Ícones clicáveis: WhatsApp, site, Instagram, Facebook, YouTube
   e TikTok (só aparecem os que tiverem link no config.js).
-- Botão "Pedir música no WhatsApp" quando o número está configurado.
-- Avisa na tela, sem fingir que está tocando, se o stream não
-  estiver configurado, estiver em http:// ou não responder.
+- Menu "Participe" sempre visível (opções editáveis na
+  aba Participe do editor; sem WhatsApp, aviso honesto)
+  e menu "Desligar" (15/30/60 min ou agora) ao lado.
+- Botão "Programação" com a grade da semana e faixa
+  "No ar agora/A seguir" (pasta programacao/, grade
+  entregue Forrozão/Bregão todos os dias).
+- Avisa na tela e oferece o pop-up oficial se o player não
+  carregar (sem internet/bloqueador).
 
 LIMITES HONESTOS
 ----------------
-- Sem o stream respondendo em HTTPS, a página abre mas NÃO toca.
+- Sem internet, a página abre pelo cache mas o player não
+  toca e a temperatura some; visual/marca/anúncios do
+  player são do Caster.fm.
 - Trocar o nome no config.js muda título/compartilhar/status, mas o nome do aplicativo
   instalado fica no manifest.webmanifest.
 - O GitHub Pages hospeda só a página; quem transmite o áudio
@@ -176,20 +270,5 @@ prévia para ver. SÓ APLICAR grava na pasta SEM zip; APLICAR
 e gerar zip grava e gera o zip de publicação (lista branca:
 só arquivos do app, sem editor/backup/.env). DESCARTAR volta
 ao original. Salvar automaticamente vem DESLIGADO.
-Autoplay vem desligado; ligado, tenta tocar ao abrir e, se
-o navegador bloquear som sem toque (regra do Chrome/Safari,
-nenhum site fura), aparece o aviso grande Toque para ouvir em faixa no rodapé,
-sem cobrir a tela (o × fecha sem tocar): um toque e toca. Trocar a logo (PNG) pelo editor gera os
+Trocar a logo (PNG) pelo editor gera os
 ícones do app instalado e a imagem de compartilhamento.
-
-
-PROGRAMAÇÃO DA RÁDIO (LEIA ANTES DE PUBLICAR)
----------------------------------------------
-Envie ao GitHub também a pasta programacao/ com os 7 arquivos:
-domingo.txt, segunda.txt, terca.txt, quarta.txt, quinta.txt,
-sexta.txt e sabado.txt. Vale mesmo para os dias ainda vazios.
-(Esta é uma exceção à orientação de não arrastar pastas.)
-Cada programa ocupa uma linha:
-  08:00-09:00 | Nome do programa | Nome do locutor
-Linhas com # são ignoradas. Salve em UTF-8. Programa que passa
-da meia-noite: divida entre os dois dias.
